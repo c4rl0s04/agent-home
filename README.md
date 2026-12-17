@@ -28,6 +28,8 @@ My toolkit for building software with coding agents: how I prepare a machine onc
 - [`scripts/check-skills.py`](scripts/check-skills.py): checks that installed skills, `docs/setup.md`, `docs/skills.md` and `skills/` agree. [`scripts/skill-usage.py`](scripts/skill-usage.py): which skills the agents actually used, from local session logs.
 - `skills/` (other folders): copies of third-party skills their author removed upstream; see [THIRD_PARTY_NOTICES.md](skills/THIRD_PARTY_NOTICES.md).
 
+A one-page overview is published at https://c4rl0s04.github.io/agent-home/, built from these docs by [`scripts/build-site.py`](scripts/build-site.py).
+
 Credentials, local agent configuration, plugin caches and session data are never stored here.
 
 ## License

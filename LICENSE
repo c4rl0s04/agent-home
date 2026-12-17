@@ -20,5 +20,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-The folders listed in skills/THIRD_PARTY_NOTICES.md are third-party work under
-their own license.
+The folders listed in skills/THIRD_PARTY_NOTICES.md and the anatomy kit code
+inside site-src/ are third-party work under their own license.

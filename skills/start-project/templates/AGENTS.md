@@ -24,6 +24,8 @@
 
 {{Top-level folders and what each owns. Entry points.}}
 
+Folders with their own `AGENTS.md` (read it before working in that folder): {{list, e.g. `tests/acceptance/`}}.
+
 ## Boundaries
 
 {{Things that must not happen: layers that must not import each other, data that must not leave a component, generated files, external systems that need approval.}}

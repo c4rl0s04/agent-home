@@ -28,11 +28,14 @@ Agent Home is the source of two things: how a machine is prepared (once) and how
 
 - Split: this repository became the public toolkit with a fresh history; idea and project notes, the history before the split and the private skill copies (`awwwards`, `jury`) moved to the owner's private notes repository. `shape-idea` and `start-project` read notes from there (current folder, or ask). The idea template moved to `skills/shape-idea/templates/idea.md`.
 
+- Folder context: short `AGENTS.md` files in folders with rules of their own, in the standard, the project template (`tests/acceptance/`) and agent-home (`skills/`, `site-src/`, `references/`).
+
 ## Next
 
 1. Try the new template on the next project or adoption and note what was missing.
-2. Publish a one-page overview of the toolkit, generated from these docs.
-3. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
+2. Give the private notes repository the same folder structure: a root `AGENTS.md` as a map, folders such as `me/`, `ideas/`, `projects/` and `knowledge/`, each with its own short `AGENTS.md`.
+3. Describe the local layout (notes repository beside the projects), how a project session reads the notes (`--add-dir`, read-only by default) and when it updates its project note.
+4. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
 
 ## Notes
 

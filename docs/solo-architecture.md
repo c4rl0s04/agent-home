@@ -114,6 +114,7 @@ The catalog's floors 9 ("How the agent works") and 10 ("Cost and learning") are 
 | Piece | For us | Where it lives | CAP | Status |
 | --- | --- | --- | --- | --- |
 | Rules each session | Short `AGENTS.md`, imported by `CLAUDE.md` | templates | 0137 | Have |
+| Folder context | A short `AGENTS.md` in folders with rules of their own, listed in the root `AGENTS.md`; Claude Code loads it when reading files there, Codex through the root list | templates, standard (added 2026-12-17) | — | Have |
 | Project skills | OpenSpec skills committed with the project | `openspec init` | 0138 | Have |
 | Explain each option | Global instruction | — | 0136 | Have |
 | Review by another model | For complex M changes | `orchestrate-change` | — | Have |

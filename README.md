@@ -2,6 +2,8 @@
 
 My toolkit for building software with coding agents: how I prepare a machine once, and how every project is born and developed the same way, whichever agent does the work (Claude Code, Codex or another that reads `AGENTS.md`). Each project's repository stays the source of truth for its own code and instructions. My idea and project notes live in a separate private repository.
 
+**[See it as a page →](https://c4rl0s04.github.io/agent-home/)** the architecture as an interactive building, the rule layers, a project's journey and the skill map.
+
 ## How a project is born
 
 1. **Shape the idea** with `shape-idea`: a conversation that fills an idea note until it is "Ready to start".
@@ -26,12 +28,12 @@ My toolkit for building software with coding agents: how I prepare a machine onc
 - [`docs/solo-architecture.md`](docs/solo-architecture.md): which engineering practices the standard adopts for one developer and which it skips, from the [Hardment catalog](references/engineering-capabilities.md) ([inventory](references/capabilities.yaml), [source](references/hardment.md)).
 - [`docs/standard-history.md`](docs/standard-history.md): what changed in the standard and what each pilot taught.
 - [`scripts/check-skills.py`](scripts/check-skills.py): checks that installed skills, `docs/setup.md`, `docs/skills.md` and `skills/` agree. [`scripts/skill-usage.py`](scripts/skill-usage.py): which skills the agents actually used, from local session logs.
+- [`scripts/build-site.py`](scripts/build-site.py) and [`site-src/`](site-src/page.html): build the [public page](https://c4rl0s04.github.io/agent-home/) from these docs; GitHub Pages publishes it on every push to `main`.
+- [`tests/engineering/`](tests/engineering/): tests for the scripts and the approved-tests hook (`python3 -m unittest discover tests/engineering`).
 - `skills/` (other folders): copies of third-party skills their author removed upstream; see [THIRD_PARTY_NOTICES.md](skills/THIRD_PARTY_NOTICES.md).
-
-A one-page overview is published at https://c4rl0s04.github.io/agent-home/, built from these docs by [`scripts/build-site.py`](scripts/build-site.py).
 
 Credentials, local agent configuration, plugin caches and session data are never stored here.
 
 ## License
 
-[MIT](LICENSE), except the third-party skills listed in [skills/THIRD_PARTY_NOTICES.md](skills/THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE), except the third-party skills and the anatomy kit code listed in [skills/THIRD_PARTY_NOTICES.md](skills/THIRD_PARTY_NOTICES.md).

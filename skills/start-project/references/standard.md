@@ -8,6 +8,7 @@ This is the design behind the `start-project` templates. Agents working in a pro
 |---|---|---|
 | Global `AGENTS.md` (agent-home `global/AGENTS.md`) | Every session, every project | Language, approvals and merging, no AI attribution, how to pick skills |
 | Project `AGENTS.md` (template) | Every session in the project | Project facts, commands, boundaries, the S/M/L workflow, test and done rules, the skills for each moment |
+| Folder `AGENTS.md` | When working in that folder | What the folder holds, its own rules, what not to touch |
 | `openspec/config.yaml` (template) | When planning an M change | Rules for proposals, specs, design and tasks |
 | `.github/pull_request_template.md` | When opening a PR | Verification, not verified, assumptions, owner steps |
 | Project docs: brief, `CONTEXT.md`, ADRs, `docs/decisions.md`, `DESIGN.md`, specs | On demand | What and why |
@@ -24,6 +25,7 @@ A rule that lives only in this document reaches no agent. When a rule changes he
 - **Rules that matter become checks.** An instruction in `AGENTS.md` guides the agent; a required, independently trusted check can enforce a rule at the integration boundary. Local hooks and agent-writable CI alone are not proof of enforcement. Add a rule only for a real problem.
 - **Humans own the gates.** The owner approves plans before implementation and authorizes each merge; deployment is authorized separately. The details are in the global `AGENTS.md`.
 - **Load only what the task needs.** `AGENTS.md` and `CLAUDE.md` load in every session, so keep them short. Briefs, decisions, ADRs and specs are read on demand, and only the parts a change touches.
+- **Context lives next to what it explains.** A folder with rules of its own carries a short `AGENTS.md` (5 to 15 lines): what it holds, what must not change, where related things are. The root `AGENTS.md` lists those folders. Only where an agent would otherwise guess wrong, never in every folder.
 - **One session per change.** Start a fresh session for each S task or M change, opened in the project folder, and clear the context between unrelated work. The repository (specs, tasks, notes) carries what the next session needs, not the conversation.
 
 The [solo developer architecture](../../../docs/solo-architecture.md) explains which engineering practices this standard adopts for one developer and which it skips.
@@ -123,6 +125,7 @@ Projects with sensitive data or external access also add secret scanning and dep
 ```text
 AGENTS.md                 # project facts: purpose, stack, commands, structure, boundaries, done criteria
 CLAUDE.md                 # imports AGENTS.md so Claude Code reads the same file as Codex
+<folder>/AGENTS.md        # context for a folder with rules of its own, listed in the root AGENTS.md
 CONTEXT.md                # domain terminology and meaning, when relevant
 CONTEXT-MAP.md            # links bounded contexts, only when needed
 README.md                 # what it is and how to run it, for people
@@ -146,6 +149,7 @@ Not every project needs every file. Small tools can skip the brief and ADRs.
 Do not write specs for the whole system at once.
 
 1. Make sure `AGENTS.md` lists the real commands, and that CI runs them. This gives the most value for the least effort.
+   Add a folder `AGENTS.md` only where a change touches a folder with rules of its own.
 2. Add `CLAUDE.md` and initialize OpenSpec.
 3. Write a spec for an area only when a change touches it: describe current behavior, then propose the change.
 4. Record decisions as ADRs when they come up, not retroactively.

@@ -39,6 +39,7 @@ Copy from `templates/` and replace every `{{...}}` placeholder with real project
 | `CLAUDE.md` | Always (`@AGENTS.md`) | Add if missing. If it has its own content, move project facts into `AGENTS.md` and keep the import |
 | `CONTEXT.md` | When there is a meaningful domain; use template | Keep existing context docs and add agreed terms incrementally for areas touched; never invent or mass rename |
 | `CONTEXT-MAP.md` | Only if multiple bounded contexts need it | Only if needed; link context-specific documents |
+| Folder `AGENTS.md` | Only for folders with rules of their own (always `tests/acceptance/` when critical logic is named); list them in the root `AGENTS.md` Structure | Only for folders a change touches |
 | `README.md` | Always | Leave it unless it lacks run instructions |
 | `docs/product/brief.md` | L projects (from the idea note when there is one) | Only if the owner wants one now |
 | `docs/adr/0000-template.md` | Copy; write `0001-...` for the stack choice | Only when a decision comes up |

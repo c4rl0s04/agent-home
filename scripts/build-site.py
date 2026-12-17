@@ -194,7 +194,7 @@ def building_svg(repo, count):
 
 def build(repo=REPO):
     readme = read(repo, "README.md")
-    intro = readme.split("\n## ")[0].split("\n", 1)[1].strip()
+    intro = readme.split("\n## ")[0].split("\n", 1)[1].strip().split("\n\n")[0]  # first paragraph only
     born = section(readme, "## How a project is born")
     data = floors(repo)
     svg, kit = building_svg(repo, len(data))

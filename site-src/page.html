@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Home: how I build software with coding agents</title>
+<meta name="description" content="A solo developer's architecture for building software with coding agents: the practices adopted and skipped, the rule layers, the project workflow and the repository layout.">
+<script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";</script>
+<style>
+@@isocss@@
+:root { --accent:#b4531d; --accent-soft:#b4531d1f; --ok:#2f7d55; --max:1120px; }
+html[data-theme="dark"] { --accent:#e8935c; --accent-soft:#e8935c24; --ok:#6bc495; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--anatomy-page); color:var(--anatomy-text); font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); }
+a:focus-visible, button:focus-visible, .stage:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:6px; }
+code { font:.86em var(--anatomy-mono); color:var(--anatomy-strong); background:var(--anatomy-card); box-shadow:inset 0 0 0 1px var(--anatomy-faint); padding:1px 5px; border-radius:4px; }
+h1, h2, h3 { color:var(--anatomy-strong); }
+.wrap { max-width:var(--max); margin:0 auto; padding:0 28px; }
+.eyebrow { font:500 .72rem/1 var(--anatomy-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--anatomy-muted); }
+
+/* header */
+header.hero { padding:72px 0 28px; }
+header h1 { font:600 clamp(2.3rem,5.4vw,4rem)/1.02 ui-serif,Georgia,"Times New Roman",serif; letter-spacing:-.025em; margin:14px 0 22px; max-width:16ch; }
+header .lede p { font-size:1.12rem; max-width:64ch; margin:0 0 12px; }
+.stats { display:flex; flex-wrap:wrap; gap:10px 28px; margin:26px 0 0; padding:0; list-style:none; }
+.stats li { display:flex; align-items:baseline; gap:8px; }
+.stats b { font:600 1.7rem/1 ui-serif,Georgia,serif; color:var(--anatomy-strong); }
+.stats span { font-size:.88rem; color:var(--anatomy-muted); }
+nav.top { position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--anatomy-page) 88%, transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--anatomy-faint); }
+nav.top .wrap { display:flex; gap:22px; overflow-x:auto; padding-top:12px; padding-bottom:12px; font-size:.88rem; white-space:nowrap; }
+nav.top a { color:var(--anatomy-muted); text-decoration:none; }
+nav.top a:hover { color:var(--anatomy-strong); }
+
+section.block { padding:72px 0 24px; scroll-margin-top:48px; }
+section.block > .wrap > h2 { font:600 clamp(1.6rem,3vw,2.2rem)/1.15 ui-serif,Georgia,serif; letter-spacing:-.015em; margin:10px 0 10px; }
+.sub { max-width:66ch; margin:0 0 28px; }
+.src { font-size:.78rem; color:var(--anatomy-muted); margin-top:22px; }
+.src a { color:inherit; }
+
+/* the building */
+.building-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:28px; align-items:start; }
+.plate { background:var(--anatomy-card); border-radius:14px; box-shadow:var(--anatomy-lift); position:relative; padding:14px; }
+.plate-corner { position:absolute; font:500 .68rem/1 var(--anatomy-mono); color:var(--anatomy-muted); letter-spacing:.04em; }
+.plate-corner.tl { top:14px; left:16px; } .plate-corner.tr { top:14px; right:16px; }
+.plate-corner.bl { bottom:14px; left:16px; } .plate-corner.br { bottom:14px; right:16px; color:var(--anatomy-strong); }
+.stage { cursor:pointer; }
+.building .fl { transition:opacity .3s; }
+.building .fl:hover .iso-edge { stroke:var(--anatomy-hi); }
+.building .fl.is-on .fl-glass > .iso-fill, .building .fl.is-on .fl-glass > .iso-top { fill:var(--anatomy-lit-top); }
+.building .fl.is-on .fl-glass > .iso-shade { fill:var(--accent-soft); }
+.building .fl.is-on .iso-edge, .building .fl.is-on .fl-mullion { stroke:var(--anatomy-lit); }
+.building .fl-scaffold.is-on .sc-tube { stroke:var(--accent); }
+.panel { display:grid; grid-template-columns:150px minmax(0,1fr); gap:18px; }
+.floor-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.floor-list button { width:100%; display:flex; gap:10px; align-items:center; text-align:left; font:inherit; font-size:.82rem; color:var(--anatomy-text); background:transparent; border:0; border-radius:7px; padding:6px 8px; cursor:pointer; }
+.floor-list button:hover { background:var(--anatomy-card); }
+.floor-list button[aria-pressed="true"] { background:var(--anatomy-card); color:var(--anatomy-strong); box-shadow:var(--anatomy-lift); }
+.fb-n { flex:none; width:22px; height:22px; display:grid; place-items:center; border-radius:5px; font:600 .72rem/1 var(--anatomy-mono); box-shadow:inset 0 0 0 1px var(--anatomy-lo); }
+button[aria-pressed="true"] .fb-n { background:var(--anatomy-strong); color:var(--anatomy-card); box-shadow:none; }
+.detail { min-height:420px; }
+.detail .d-kicker { display:flex; gap:8px; align-items:center; }
+.detail h3 { font:600 1.45rem/1.2 ui-serif,Georgia,serif; margin:8px 0 6px; }
+.detail .d-q { font-size:1.08rem; color:var(--anatomy-strong); margin:0 0 14px; }
+.badge { font:600 .66rem/1 var(--anatomy-mono); letter-spacing:.06em; text-transform:uppercase; padding:4px 7px; border-radius:99px; background:var(--accent-soft); color:var(--accent); }
+.counts { display:flex; gap:14px; font-size:.82rem; color:var(--anatomy-muted); margin-bottom:10px; }
+.pieces { list-style:none; margin:0; padding:0; }
+.pieces li { display:grid; grid-template-columns:14px minmax(0,1fr); gap:4px 10px; padding:11px 0; border-top:1px solid var(--anatomy-faint); }
+.pieces .dot { width:9px; height:9px; border-radius:50%; margin-top:7px; background:var(--ok); }
+.pieces li.skip .dot { background:transparent; box-shadow:inset 0 0 0 1.5px var(--anatomy-mid); }
+.pieces .p-name { color:var(--anatomy-strong); font-weight:600; font-size:.95rem; }
+.pieces li.skip .p-name { color:var(--anatomy-muted); text-decoration:line-through; text-decoration-color:var(--anatomy-lo); }
+.pieces .p-for { grid-column:2; font-size:.88rem; }
+.pieces .p-where { grid-column:2; font-size:.78rem; color:var(--anatomy-muted); }
+.pieces .p-status { font:.7rem var(--anatomy-mono); color:var(--anatomy-muted); margin-left:6px; }
+.d-text { font-size:.98rem; }
+
+/* layers */
+.layers { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.layer { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr); gap:18px; align-items:center; padding:16px 20px; background:var(--anatomy-card); border-radius:10px; box-shadow:var(--anatomy-lift); margin-left:calc(var(--i) * 22px); }
+.layer-name { color:var(--anatomy-strong); font-weight:600; }
+.layer-when { font:.78rem var(--anatomy-mono); color:var(--accent); }
+.layer-holds { font-size:.9rem; }
+.layers-axis { display:flex; justify-content:space-between; font:.72rem var(--anatomy-mono); color:var(--anatomy-muted); margin:0 0 10px; }
+
+/* journey */
+.origin { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 22px; }
+.chip { padding:7px 12px; border-radius:99px; background:var(--anatomy-card); box-shadow:var(--anatomy-lift); font-size:.88rem; color:var(--anatomy-strong); }
+.arrow { color:var(--anatomy-muted); }
+.lane { display:grid; grid-template-columns:64px minmax(0,1fr); gap:18px; padding:20px 0; border-top:1px solid var(--anatomy-faint); }
+.lane-size { font:600 2rem/1 ui-serif,Georgia,serif; color:var(--anatomy-strong); width:52px; height:52px; display:grid; place-items:center; border-radius:12px; background:var(--anatomy-card); box-shadow:var(--anatomy-lift); }
+.lane-typical { font-size:.9rem; color:var(--anatomy-muted); margin-bottom:10px; }
+.steps { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px 6px; counter-reset:s; }
+.steps li { position:relative; padding:7px 12px; border-radius:8px; background:var(--anatomy-card); box-shadow:inset 0 0 0 1px var(--anatomy-faint); font-size:.86rem; color:var(--anatomy-strong); }
+.steps li:not(:last-child)::after { content:"→"; position:absolute; right:-14px; top:50%; transform:translateY(-50%); color:var(--anatomy-mid); font-size:.8rem; }
+.steps li:not(:last-child) { margin-right:14px; }
+.notes p { max-width:72ch; font-size:.92rem; }
+
+/* principles */
+.cards { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; counter-reset:c; }
+.card { background:var(--anatomy-card); border-radius:12px; box-shadow:var(--anatomy-lift); padding:20px 20px 16px; counter-increment:c; }
+.card::before { content:counter(c, decimal-leading-zero); font:.72rem var(--anatomy-mono); color:var(--accent); }
+.card h3 { font-size:1.02rem; margin:8px 0 8px; line-height:1.3; }
+.card p { font-size:.88rem; margin:0; }
+
+/* repository tree */
+.tree { list-style:none; margin:0; padding:20px 22px; background:var(--anatomy-card); border-radius:12px; box-shadow:var(--anatomy-lift); columns:2 420px; column-gap:40px; }
+.tree li { break-inside:avoid; display:grid; grid-template-columns:minmax(0,auto); padding:8px 0 8px 22px; position:relative; border-bottom:1px solid var(--anatomy-faint); }
+.tree li::before { content:""; position:absolute; left:2px; top:13px; width:11px; height:9px; border-radius:2px; box-shadow:inset 0 0 0 1.3px var(--anatomy-mid); }
+.tree li.dir::before { background:var(--accent-soft); box-shadow:inset 0 0 0 1.3px var(--accent); border-top-left-radius:0; }
+.tree code { background:none; box-shadow:none; padding:0; font-size:.84rem; }
+.tree span { font-size:.82rem; color:var(--anatomy-muted); }
+
+/* skill tables and text */
+.table { overflow-x:auto; margin:10px 0 18px; }
+table { border-collapse:collapse; width:100%; font-size:.9rem; }
+th, td { text-align:left; vertical-align:top; padding:9px 14px 9px 0; border-bottom:1px solid var(--anatomy-faint); }
+th { font:500 .7rem var(--anatomy-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--anatomy-muted); }
+.prose h3 { font-size:1.05rem; margin:28px 0 4px; }
+.prose li { margin:6px 0; }
+footer { padding:56px 0 72px; font-size:.84rem; color:var(--anatomy-muted); }
+
+@media (max-width: 900px) {
+  .building-grid { grid-template-columns:1fr; }
+  .layer { grid-template-columns:1fr; gap:4px; margin-left:calc(var(--i) * 8px); }
+}
+@media (max-width: 560px) {
+  .wrap { padding:0 18px; }
+  .panel { grid-template-columns:1fr; }
+  .floor-list { flex-direction:row; flex-wrap:wrap; }
+  .floor-list button { width:auto; } .fb-name { display:none; }
+  .plate-corner.bl { display:none; }
+  .detail { min-height:0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body class="iso">
+<script>document.body.dataset.theme = document.documentElement.dataset.theme;</script>
+<header class="hero wrap">
+  <div class="eyebrow">Agent Home</div>
+  <h1>How I build software with coding agents</h1>
+  <div class="lede">@@intro@@</div>
+  <ul class="stats">
+    <li><b>@@nfloors@@</b><span>questions every project answers</span></li>
+    <li><b>@@have@@</b><span>practices adopted</span></li>
+    <li><b>@@skip@@</b><span>skipped on purpose</span></li>
+  </ul>
+</header>
+<nav class="top" aria-label="Sections"><div class="wrap">
+  <a href="#building">The building</a><a href="#layers">Rule layers</a><a href="#journey">A project's journey</a><a href="#principles">Principles</a><a href="#structure">Project structure</a><a href="#skills">Skills</a><a href="@@blob@@README.md">Source on GitHub</a>
+</div></nav>
+<main>
+<section class="block" id="building"><div class="wrap">
+  <div class="eyebrow">01 · Architecture</div>
+  <h2>The building</h2>
+  <p class="sub">An agent's application works, so it looks finished. Each floor above it answers a question about what you cannot see. Pick a floor to see the practices that answer it, which ones this setup adopts and which it skips.</p>
+  <div class="building-grid">
+    <div class="plate">
+      <span class="plate-corner tl">Fig 1</span><span class="plate-corner tr">Solo architecture</span>
+      <div class="stage" tabindex="0" role="slider" aria-label="Building floors: arrow keys move between floors" aria-valuemin="0" aria-valuemax="10" aria-valuenow="4">@@svg@@</div>
+      <span class="plate-corner bl">Click a floor · ↑ ↓</span><span class="plate-corner br" data-readout></span>
+    </div>
+    <div class="panel">
+      <ul class="floor-list" aria-label="Floors">@@floor_buttons@@</ul>
+      <div class="detail" aria-live="polite"></div>
+    </div>
+  </div>
+  @@src_arch@@
+</div></section>
+
+<section class="block" id="layers"><div class="wrap">
+  <div class="eyebrow">02 · Rules</div>
+  <h2>Where each rule lives</h2>
+  <p class="sub">Every rule is written once, in the layer where it acts. The higher a layer, the more often an agent reads it, so the shorter it stays.</p>
+  <div class="layers-axis"><span>Read in every session</span><span>Read on demand</span></div>
+  <ol class="layers">@@layers@@</ol>
+  @@src_std@@
+</div></section>
+
+<section class="block" id="journey"><div class="wrap">
+  <div class="eyebrow">03 · Workflow</div>
+  <h2>A project's journey</h2>
+  <div class="prose">@@born@@</div>
+  <p class="sub">Then every piece of work is sized before it starts. When unsure, pick the larger size.</p>
+  <div class="lanes">@@lanes@@</div>
+  <div class="notes">@@work_notes@@</div>
+  @@src_std@@
+</div></section>
+
+<section class="block" id="principles"><div class="wrap">
+  <div class="eyebrow">04 · Principles</div>
+  <h2>What every project follows</h2>
+  <ol class="cards">@@cards@@</ol>
+  @@src_std@@
+</div></section>
+
+<section class="block" id="structure"><div class="wrap">
+  <div class="eyebrow">05 · Structure</div>
+  <h2>How a project is laid out</h2>
+  <p class="sub">What <code>start-project</code> sets up. Not every project needs every file: small tools skip the brief and ADRs.</p>
+  <ul class="tree">@@tree@@</ul>
+  @@src_std@@
+</div></section>
+
+<section class="block" id="skills"><div class="wrap">
+  <div class="eyebrow">06 · Skills</div>
+  <h2>Which skill at which moment</h2>
+  <p class="sub">Each project names only the few that apply to it. Every skill here loads in both Claude Code and Codex.</p>
+  <div class="prose">@@skills@@</div>
+  @@src_skills@@
+  <h2 style="margin-top:56px">What this does not claim</h2>
+  <div class="prose">@@claims@@</div>
+  @@src_arch@@
+</div></section>
+</main>
+<footer class="wrap">Generated from the repository's docs on every change. <a href="@@blob@@LICENSE">MIT license</a>, except third-party skills. The building is drawn with the <a href="https://github.com/wheresryan22/anatomy">anatomy</a> kit (MIT).</footer>
+<script>
+@@kit@@
+const FLOORS = @@floors@@;
+(() => {
+  const stage = document.querySelector(".stage");
+  const svg = stage.querySelector("svg");
+  const detail = document.querySelector(".detail");
+  const readout = document.querySelector("[data-readout]");
+  const buttons = [...document.querySelectorAll("[data-goto]")];
+  const groups = [...svg.querySelectorAll("[data-floor]")];
+  const car = svg.querySelector('[data-part="car"]');
+  const weight = svg.querySelector('[data-part="counterweight"]');
+  const cable = svg.querySelector('[data-part="cable"]');
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const { P, carZ, CAR_H, TOWER_TOP, sheave } = BUILDING;
+  const top = FLOORS.length - 1;
+  let current = -1, z = carZ[4] ?? carZ[0], v = 0, goal = z, frame = 0, last = 0;
+
+  const label = (f) => f.id === 0 ? "Ground floor" : f.skip ? "Roof" : "Floor " + f.id;
+  function render(f) {
+    const have = f.pieces.filter((p) => p.have).length, skip = f.pieces.length - have;
+    let html = `<div class="d-kicker"><span class="eyebrow">${label(f)}</span>${f.gap ? '<span class="badge">Main gap</span>' : ""}${f.skip ? '<span class="badge">Skipped</span>' : ""}</div>`;
+    html += `<h3>${f.name}</h3><p class="d-q">${f.question}</p>`;
+    if (f.text) html += `<p class="d-text">${f.text}</p>`;
+    if (f.pieces.length) {
+      html += `<div class="counts"><span>${have} adopted</span><span>${skip} skipped</span></div><ul class="pieces">`;
+      for (const p of f.pieces) html += `<li class="${p.have ? "" : "skip"}"><span class="dot" aria-hidden="true"></span><span class="p-name">${p.piece}<span class="p-status">${p.status}</span></span><span class="p-for">${p.forus}</span><span class="p-where">${p.where === "—" ? "" : p.where}</span></li>`;
+      html += "</ul>";
+    }
+    detail.innerHTML = html;
+  }
+  function select(n) {
+    n = Math.max(0, Math.min(top, n));
+    if (n === current) return;
+    current = n;
+    const f = FLOORS[n];
+    groups.forEach((g) => g.classList.toggle("is-on", Number(g.dataset.floor) === n));
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.goto) === n)));
+    render(f);
+    readout.textContent = label(f) + " · " + f.name;
+    stage.setAttribute("aria-valuenow", String(n));
+    stage.setAttribute("aria-valuetext", label(f) + ": " + f.name);
+    goal = carZ[Math.min(n, carZ.length - 1)];
+    run();
+  }
+  function draw() {
+    car.setAttribute("transform", translateAlong(P, [0, 0, z]));
+    weight.setAttribute("transform", translateAlong(P, [0, 0, TOWER_TOP - 22 - (z - carZ[0])]));
+    cable.setAttribute("d", segment([sheave[0], sheave[1], TOWER_TOP], [sheave[0], sheave[1], z + CAR_H + 2], P));
+  }
+  function tick(now) {
+    const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
+    last = now;
+    if (still.matches) { z = goal; v = 0; }
+    else for (let i = 0; i < 4; i++) { v += ((goal - z) * 60 - v * 15.5) * dt / 4; z += v * dt / 4; }
+    if (Math.abs(goal - z) < 0.01 && Math.abs(v) < 0.01) { z = goal; v = 0; }
+    draw();
+    frame = z === goal && v === 0 ? 0 : requestAnimationFrame(tick);
+  }
+  function run() { if (!frame) { last = 0; frame = requestAnimationFrame(tick); } }
+  svg.addEventListener("click", (e) => { const g = e.target.closest("[data-floor]"); if (g) select(Number(g.dataset.floor)); });
+  buttons.forEach((b) => b.addEventListener("click", () => select(Number(b.dataset.goto))));
+  stage.addEventListener("keydown", (e) => {
+    const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (e.key === "Home") { e.preventDefault(); select(0); }
+    else if (e.key === "End") { e.preventDefault(); select(top); }
+    else if (step) { e.preventDefault(); select(current + step); }
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (m) => { document.documentElement.dataset.theme = m.matches ? "dark" : "light"; document.body.dataset.theme = document.documentElement.dataset.theme; });
+  document.body.dataset.theme = document.documentElement.dataset.theme;
+  draw();
+  select(FLOORS.findIndex((f) => f.gap) > 0 ? FLOORS.findIndex((f) => f.gap) : 1);
+})();
+</script>
+</body>
+</html>

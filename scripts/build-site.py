@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Build the public one-page overview (site/index.html) from the repository's docs.
+"""Build the public page (site/index.html) from the repository's docs.
 
-The page copies nothing by hand: each section is a heading taken from a doc, so the page follows
-the docs. A section whose heading is renamed or removed makes the build fail.
+Every word on the page comes from a doc: the building's floors and pieces from
+docs/solo-architecture.md, the rule layers, work sizes, principles and repository layout from the
+project standard, and the skill map from docs/skills.md. A heading or table the page relies on
+that is renamed or removed makes the build fail. The building drawing is site-src/building.svg,
+made by site-src/building.mjs with the anatomy skill; its floor count must match the doc.
 Usage: python3 scripts/build-site.py [output_dir]
 """
 
 import html
+import json
 import posixpath
 import re
 import sys
@@ -14,19 +18,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 BLOB = "https://github.com/c4rl0s04/agent-home/blob/main/"
-
-# (nav label, source file, heading to take, whether it starts folded[, title shown instead of the heading])
-SECTIONS = [
-    ("How a project is born", "README.md", "## How a project is born", False),
-    ("Where rules live", "README.md", "## Where each rule lives", False),
-    ("Principles", "skills/start-project/references/standard.md", "## Principles", False),
-    ("Work sizes", "skills/start-project/references/standard.md", "## Work sizes", False),
-    ("Skills", "docs/skills.md", "## Every project", False),
-    ("", "docs/skills.md", "## Projects with an interface", False),
-    ("", "docs/skills.md", "## Only when the context needs it", False),
-    ("Practices", "docs/solo-architecture.md", "## The building", True, "Practices adopted and skipped"),
-    ("", "docs/solo-architecture.md", "## What this does not claim", False),
-]
+STANDARD = "skills/start-project/references/standard.md"
+ARCH = "docs/solo-architecture.md"
 
 
 def section(text, heading):
@@ -118,75 +111,128 @@ def render(md, source):
     return "\n".join(out)
 
 
+def read(repo, source):
+    return (repo / source).read_text()
+
+
+def table(md):
+    """Rows of the first Markdown table in md, header excluded, as lists of raw cells."""
+    rows = [cells(line) for line in md.splitlines() if line.startswith("|")]
+    if len(rows) < 3:
+        raise SystemExit("expected a table")
+    return rows[2:]
+
+
+def floors(repo):
+    """Ground floor, the nine floors and the team layer of the solo architecture's building."""
+    text = read(repo, ARCH)
+    building = section(text, "## The building")
+    intro = building.split("\n\n")[0]
+    fence = building[building.index("```"):]
+    team = " ".join(re.sub(r"[│┌┐├┤└┘─]", "", line).strip() for line in fence.splitlines() if "│" in line)
+    team = re.search(r"Team layer: (.+?)\s+Skip", team).group(1)
+    out = [{"id": 0, "name": "Ground floor", "question": "Your application", "text": inline(intro, ARCH), "pieces": []}]
+    for m in re.finditer(r"^### (\d+) · ([^:]+): (.+)$", text, re.M):
+        n, name, question = int(m.group(1)), m.group(2).strip(), m.group(3).strip()
+        gap = "(main gap)" in question
+        question = question.replace("(main gap)", "").strip()
+        pieces = []
+        for piece, forus, where, cap, status in table(section(text, m.group(0))):
+            pieces.append({"piece": inline(piece, ARCH), "forus": inline(forus, ARCH), "where": inline(where, ARCH),
+                           "status": status, "have": status.startswith("Have")})
+        out.append({"id": n, "name": name, "question": question, "gap": gap, "pieces": pieces})
+    out.append({"id": len(out), "name": "Team layer", "question": "Skipped: built for teams and companies",
+                "text": inline(team[0].upper() + team[1:] + ".", ARCH), "pieces": [], "skip": True})
+    if [f["id"] for f in out] != list(range(len(out))):
+        raise SystemExit("floors in docs/solo-architecture.md are not numbered 1..n")
+    return out
+
+
+def layers(repo):
+    return [{"layer": inline(a, STANDARD), "loaded": inline(b, STANDARD), "holds": inline(c, STANDARD)}
+            for a, b, c in table(read(repo, STANDARD).split("\n## ")[0])]
+
+
+def sizes(repo):
+    body = section(read(repo, STANDARD), "## Work sizes")
+    out = []
+    for size, typical, flow in table(body):
+        out.append({"size": size.strip("*"), "typical": inline(typical, STANDARD),
+                    "steps": [inline(s.strip(), STANDARD) for s in flow.split("→")]})
+    notes = [render(p, STANDARD) for p in body.split("\n\n") if p and not p.startswith("|") and not p.startswith("Decide")]
+    return out, notes
+
+
+def principles(repo):
+    out = []
+    for line in section(read(repo, STANDARD), "## Principles").splitlines():
+        if m := re.match(r"- \*\*(.+?)\*\* (.+)", line):
+            out.append({"title": inline(m.group(1), STANDARD), "text": inline(m.group(2), STANDARD)})
+    if not out:
+        raise SystemExit("no principles found")
+    return out
+
+
+def layout(repo):
+    body = section(read(repo, STANDARD), "## Repository layout")
+    fence = re.search(r"```text\n(.+?)\n```", body, re.S).group(1)
+    out = []
+    for line in fence.splitlines():
+        path, _, note = line.partition("#")
+        out.append({"path": path.strip(), "note": inline(note.strip(), STANDARD), "dir": path.strip().endswith("/")})
+    return out
+
+
+def building_svg(repo, count):
+    svg = read(repo, "site-src/building.svg")
+    drawn = len(set(re.findall(r'data-floor="(\d+)"', svg)))
+    if drawn != count:
+        raise SystemExit(f"site-src/building.svg draws {drawn} floors but the doc has {count}: "
+                         "update FLOORS in site-src/building.mjs and run it")
+    return svg, read(repo, "site-src/building.js")
+
+
 def build(repo=REPO):
-    readme = (repo / "README.md").read_text()
+    readme = read(repo, "README.md")
     intro = readme.split("\n## ")[0].split("\n", 1)[1].strip()
-    nav, parts = [], []
-    for label, source, heading, folded, *title in SECTIONS:
-        anchor = re.sub(r"[^a-z0-9]+", "-", heading.lstrip("# ").lower()).strip("-")
-        if label:
-            nav.append(f'<a href="#{anchor}">{html.escape(label)}</a>')
-        body = render(section((repo / source).read_text(), heading), source)
-        title = html.escape(title[0] if title else heading.lstrip("# "))
-        src = f'<p class="src">From <a href="{BLOB}{source}">{source}</a></p>'
-        if folded:
-            body = f"<details><summary>Show the full assessment</summary>{body}</details>"
-        parts.append(f'<section id="{anchor}"><h2>{title}</h2>{body}{src}</section>')
-    return TEMPLATE.format(intro=render(intro, "README.md"), nav="".join(nav), sections="\n".join(parts))
+    born = section(readme, "## How a project is born")
+    data = floors(repo)
+    svg, kit = building_svg(repo, len(data))
+    work, work_notes = sizes(repo)
+    skills = "".join(f'<h3>{html.escape(h.lstrip("# "))}</h3>' + render(section(read(repo, "docs/skills.md"), h), "docs/skills.md")
+                     for h in ("## Every project", "## Projects with an interface", "## Only when the context needs it"))
+    claims = render(section(read(repo, ARCH), "## What this does not claim"), ARCH)
+    have = sum(p["have"] for f in data for p in f["pieces"])
+    skip = sum(not p["have"] for f in data for p in f["pieces"])
+
+    layer_html = "".join(
+        f'<li class="layer" style="--i:{i}"><div class="layer-name">{l["layer"]}</div>'
+        f'<div class="layer-when">{l["loaded"]}</div><div class="layer-holds">{l["holds"]}</div></li>'
+        for i, l in enumerate(layers(repo)))
+    lanes = "".join(
+        f'<div class="lane"><div class="lane-size" data-size="{w["size"]}">{w["size"]}</div>'
+        f'<div class="lane-body"><div class="lane-typical">{w["typical"]}</div><ol class="steps">'
+        + "".join(f"<li>{s}</li>" for s in w["steps"]) + "</ol></div></div>" for w in work)
+    cards = "".join(f'<li class="card"><h3>{p["title"]}</h3><p>{p["text"]}</p></li>' for p in principles(repo))
+    tree = "".join(f'<li class="{"dir" if e["dir"] else "file"}"><code>{html.escape(e["path"])}</code><span>{e["note"]}</span></li>'
+                   for e in layout(repo))
+    floor_buttons = "".join(
+        f'<button type="button" data-goto="{f["id"]}" aria-pressed="false">'
+        f'<span class="fb-n">{"G" if f["id"] == 0 else ("T" if f.get("skip") else f["id"])}</span>'
+        f'<span class="fb-name">{html.escape(f["name"])}</span></button>' for f in reversed(data))
+    src = lambda path: f'<p class="src">From <a href="{BLOB}{path}">{path}</a></p>'
+    return fill(read(repo, "site-src/page.html"),
+        isocss=read(repo, "site-src/iso.css"), intro=render(intro, "README.md"), born=render(born, "README.md"), svg=svg, kit=kit,
+        floors=json.dumps(data), have=have, skip=skip, nfloors=len(data) - 2, floor_buttons=floor_buttons,
+        layers=layer_html, lanes=lanes, work_notes="".join(work_notes), cards=cards, tree=tree, skills=skills,
+        claims=claims, src_arch=src(ARCH), src_std=src(STANDARD), src_skills=src("docs/skills.md"), src_readme=src("README.md"),
+        blob=BLOB)
 
 
-TEMPLATE = """<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Home: building software with coding agents</title>
-<meta name="description" content="A solo developer's toolkit for building software with coding agents: skills, project standard, templates and machine setup.">
-<style>
-:root {{ --bg:#fbfaf7; --fg:#1d1c1a; --muted:#6b6862; --line:#e4e1da; --soft:#f2efe8; --accent:#9a4a1c; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg:#151413; --fg:#ece9e3; --muted:#a29e96; --line:#2f2d2a; --soft:#1e1d1b; --accent:#e0915f; }} }}
-* {{ box-sizing:border-box; }}
-html {{ scroll-behavior:smooth; }}
-body {{ margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif; }}
-main, header, nav, footer {{ max-width:880px; margin:0 auto; padding:0 24px; }}
-header {{ padding-top:72px; padding-bottom:16px; }}
-h1 {{ font:600 clamp(2.2rem,6vw,3.4rem)/1.05 ui-serif,Georgia,serif; letter-spacing:-.02em; margin:0 0 20px; }}
-header p {{ font-size:1.15rem; color:var(--muted); max-width:62ch; }}
-nav {{ position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); display:flex; gap:18px; flex-wrap:wrap; padding-top:12px; padding-bottom:12px; font-size:.9rem; z-index:1; }}
-nav a {{ color:var(--muted); text-decoration:none; }}
-nav a:hover, nav a:focus-visible {{ color:var(--fg); }}
-section {{ scroll-margin-top:56px; padding:48px 0 8px; border-bottom:1px solid var(--line); }}
-h2 {{ font:600 1.6rem/1.2 ui-serif,Georgia,serif; margin:0 0 16px; }}
-h3 {{ font-size:1rem; margin:32px 0 8px; }}
-a {{ color:var(--accent); }}
-a:focus-visible, summary:focus-visible {{ outline:2px solid var(--accent); outline-offset:2px; }}
-code {{ font:.88em ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--soft); padding:1px 5px; border-radius:4px; }}
-pre {{ font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--soft); padding:16px; border-radius:8px; overflow-x:auto; }}
-.table {{ overflow-x:auto; margin:16px 0; }}
-table {{ border-collapse:collapse; width:100%; font-size:.92rem; }}
-th, td {{ text-align:left; vertical-align:top; padding:8px 12px 8px 0; border-bottom:1px solid var(--line); }}
-th {{ color:var(--muted); font-weight:500; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }}
-li {{ margin:6px 0; }}
-summary {{ cursor:pointer; color:var(--accent); margin:8px 0; }}
-.src {{ font-size:.8rem; color:var(--muted); margin-top:24px; }}
-.src a {{ color:inherit; }}
-footer {{ padding-top:32px; padding-bottom:64px; color:var(--muted); font-size:.85rem; }}
-</style>
-</head>
-<body>
-<header>
-<h1>Agent Home</h1>
-{intro}
-<p><a href="https://github.com/c4rl0s04/agent-home">Source on GitHub</a></p>
-</header>
-<nav aria-label="Sections">{nav}</nav>
-<main>
-{sections}
-</main>
-<footer>Generated from the repository's docs. <a href="https://github.com/c4rl0s04/agent-home/blob/main/LICENSE">MIT license</a>, except third-party skills.</footer>
-</body>
-</html>
-"""
+def fill(template, **values):
+    """Replace each @@name@@ in the template; a token without a value fails the build."""
+    out = re.sub(r"@@(\w+)@@", lambda m: str(values[m.group(1)]), template)
+    return out
 
 
 if __name__ == "__main__":

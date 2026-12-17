@@ -11,11 +11,33 @@ spec.loader.exec_module(site)
 
 
 class BuildSite(unittest.TestCase):
-    def test_every_section_comes_from_the_docs(self):
+    def test_page_is_built_from_the_docs(self):
         page = site.build()
-        for _, source, heading, _, *title in site.SECTIONS:
-            self.assertIn(f"<h2>{title[0] if title else heading.lstrip('# ')}</h2>", page)
+        self.assertNotRegex(page, r"@@\w+@@")
         self.assertIn("<code>shape-idea</code>", page)
+        self.assertIn("How it is protected", page)
+        self.assertIn('class="layer"', page)
+        self.assertIn('class="lane"', page)
+        self.assertIn('class="card"', page)
+        self.assertIn('class="tree"', page)
+
+    def test_floors_follow_the_architecture_doc(self):
+        floors = site.floors(site.REPO)
+        self.assertEqual([f["id"] for f in floors], list(range(11)))
+        self.assertEqual(floors[0]["name"], "Ground floor")
+        self.assertTrue(floors[-1]["skip"])
+        self.assertTrue(all(f["pieces"] for f in floors[1:-1]))
+        self.assertEqual(sum(f.get("gap", False) for f in floors), 1)
+
+    def test_drawing_must_match_floor_count(self):
+        with self.assertRaises(SystemExit):
+            site.building_svg(site.REPO, 12)
+
+    def test_principles_sizes_and_layout_are_parsed(self):
+        self.assertGreaterEqual(len(site.principles(site.REPO)), 5)
+        sizes, _ = site.sizes(site.REPO)
+        self.assertEqual([s["size"] for s in sizes], ["S", "M", "L"])
+        self.assertIn("AGENTS.md", [e["path"] for e in site.layout(site.REPO)])
 
     def test_missing_heading_fails(self):
         with self.assertRaises(SystemExit):

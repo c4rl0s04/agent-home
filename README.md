@@ -1,0 +1,35 @@
+# Agent Home
+
+My toolkit for building software with coding agents: how I prepare a machine once, and how every project is born and developed the same way, whichever agent does the work (Claude Code, Codex or another that reads `AGENTS.md`). Each project's repository stays the source of truth for its own code and instructions. My idea and project notes live in a separate private repository.
+
+## How a project is born
+
+1. **Shape the idea** with `shape-idea`: a conversation that fills an idea note until it is "Ready to start".
+2. **Start the project** with `start-project`: it turns the note into the project's `AGENTS.md`, brief, domain context and first decisions, and sets up CI and OpenSpec, following the [project standard](skills/start-project/references/standard.md).
+3. **Build it**, guided by the project's `AGENTS.md` and the skills it names for each moment (interface, backend, tests, review), chosen from the [skill map](docs/skills.md). `orchestrate-change` can run a complex change with one agent implementing and another reviewing.
+
+## Where each rule lives
+
+| Layer | Holds |
+| --- | --- |
+| Global [`AGENTS.md`](global/AGENTS.md) | How I work everywhere: language, approvals, merging, safety |
+| Project `AGENTS.md` | Project facts and the short workflow: commands, S/M/L sizes, done means, which skill at which moment |
+| Project docs (read on demand) | Brief, `CONTEXT.md`, ADRs, decisions, `DESIGN.md`, OpenSpec specs |
+| Skills | How to do one kind of task |
+
+## Contents
+
+- [`skills/start-project/`](skills/start-project/SKILL.md), [`skills/shape-idea/`](skills/shape-idea/SKILL.md), [`skills/orchestrate-change/`](skills/orchestrate-change/SKILL.md): the skills authored here. The project standard and the project templates live inside `start-project`.
+- [`global/AGENTS.md`](global/AGENTS.md): global instructions for every agent.
+- [`docs/setup.md`](docs/setup.md): preparing a machine once: global instructions, linked skills, shared skills and their origins, plugins, CLIs and hooks.
+- [`docs/skills.md`](docs/skills.md): which skill to use at each moment of the standard.
+- [`docs/solo-architecture.md`](docs/solo-architecture.md): which engineering practices the standard adopts for one developer and which it skips, from the [Hardment catalog](references/engineering-capabilities.md) ([inventory](references/capabilities.yaml), [source](references/hardment.md)).
+- [`docs/standard-history.md`](docs/standard-history.md): what changed in the standard and what each pilot taught.
+- [`scripts/check-skills.py`](scripts/check-skills.py): checks that installed skills, `docs/setup.md`, `docs/skills.md` and `skills/` agree. [`scripts/skill-usage.py`](scripts/skill-usage.py): which skills the agents actually used, from local session logs.
+- `skills/` (other folders): copies of third-party skills their author removed upstream; see [THIRD_PARTY_NOTICES.md](skills/THIRD_PARTY_NOTICES.md).
+
+Credentials, local agent configuration, plugin caches and session data are never stored here.
+
+## License
+
+[MIT](LICENSE), except the third-party skills listed in [skills/THIRD_PARTY_NOTICES.md](skills/THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Write all artifacts in English.
+  Read AGENTS.md and the relevant CONTEXT.md (or CONTEXT-MAP.md and the context files it points to) when present. Use the agreed domain language across all artifacts; respect domain invariants and existing public contracts.
+  {{Constraints an agent cannot infer from the code: users, hosting, privacy, required technologies.}}
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Link the GitHub issue when there is one.
+  specs:
+    - Describe observable behavior with concrete GIVEN/WHEN/THEN scenarios, including meaningful failure and boundary cases.
+    - Use agreed domain terms; identify terminology or invariant changes explicitly rather than silently redefining them.
+    - A delta that creates a new capability starts with a `## Purpose` section of at least 50 characters; without it the archived spec fails `openspec validate --all --strict`.
+  design:
+    - Identify affected domain boundaries, rules and public contracts; propose context documentation updates when meaning changes.
+    - Identify the public test seams, critical scenarios, test levels and verification approach for owner approval; justify any test-first exception and its alternative evidence.
+    - State whether the change touches the critical logic named in AGENTS.md; if it does, plan owner-approved acceptance tests (one per agreed scenario) under the approved-tests path.
+    - Use DDD patterns only when they solve a concrete problem; preserve existing interfaces unless the approved scope changes them.
+  tasks:
+    - Each task is small enough to review in one sitting and names the observable behavior, test seam and verification where relevant.
+    - Implement behavioral slices test-first (one failing test, minimal code, local refactoring with tests green); do not write all tests in one batch or defer them until implementation is complete.
+    - Include agreed domain documentation updates when terminology or invariants change; record representative Red/Green evidence or justified exceptions in the PR.
+    - When the design rests on an assumption not yet tested, the first task tests it end to end through the real client (browser, app, user CLI), not one component alone.
+    - Steps only the owner can do (signing in to a dashboard, changing a setting, creating a secret) are tasks of their own, marked "Owner:", in the order they must happen.
+    - End with a task that runs the project's check commands from AGENTS.md.

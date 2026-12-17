@@ -1,0 +1,123 @@
+# Machine setup
+
+How to prepare a computer once, for every agent (Claude Code, Codex or another that reads `AGENTS.md` and `~/.agents/skills/`). It is independent of projects: `start-project` installs only a project's own skills (OpenSpec, with `--scope project`). Rechecked on macOS on 2026-12-17 (Claude Code 2.1.322, Codex CLI 0.163.0, OpenSpec 2.3.0). Windows is not verified.
+
+Never copy `auth.json`, session logs, OAuth tokens, `~/.codex/config.toml`, plugin caches or hook trust state into this repository.
+
+## 1. Global instructions
+
+Link the live files to this repository, so an edit here takes effect at once:
+
+```sh
+ln -sfn "$PWD/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
+```
+
+`~/.claude/CLAUDE.md` holds `@~/.codex/AGENTS.md`, plus a "Claude Code only" section for rules that apply to Claude Code alone.
+
+## 2. Skills authored here
+
+`start-project`, `shape-idea` and `orchestrate-change` are written in this repository. Link them, from the repository root; do not copy them:
+
+```sh
+for s in start-project shape-idea orchestrate-change; do
+  ln -sfn "$PWD/skills/$s" "$HOME/.agents/skills/$s"
+  ln -sfn "$HOME/.agents/skills/$s" "$HOME/.claude/skills/$s"
+done
+```
+
+A `git pull` updates them for both agents. Codex discovery through these links was checked with `codex debug prompt-input`.
+
+## 3. Shared skills from other authors
+
+One store, `~/.agents/skills/<folder>`, read by Codex. Claude Code reads `~/.claude/skills/<name>`, a link to that folder named after the skill's `name:`. Do not install a skill under `~/.codex/skills/` too.
+
+Install each skill from the origin below, with the tool its author documents, then add the Claude Code link. The [skill map](skills.md) says when to use each.
+
+Origins were confirmed on GitHub on 2026-12-17 by each skill's folder and `name:`; upstream may be newer than what a machine has. An origin at a commit means the author removed the skill from the default branch: install it from that commit. Skills removed upstream keep a copy in `skills/` in this repository (MIT, see [THIRD_PARTY_NOTICES.md](../skills/THIRD_PARTY_NOTICES.md)). A "private copy" has no known public origin or license, so it is kept outside this repository.
+
+| Skill (`name:`) | Folder | Origin | Notes |
+| --- | --- | --- | --- |
+| `anatomy` | `anatomy` | `wheresryan22/anatomy` | |
+| `animate` | `animate` | `emilkowalski/skills` | |
+| `animation-vocabulary` | `animation-vocabulary` | `emilkowalski/skills` | |
+| `api-and-interface-design` | `api-and-interface-design` | `addyosmani/agent-skills` | |
+| `apple-design` | `apple-design` | `emilkowalski/skills` | |
+| `awwwards` | `awwwards` | private copy | Explicit-only in Codex |
+| `brandkit` | `brandkit` | `Leonxlnx/taste-skill` at `b9ca2fd` | |
+| `code-review` | `code-review` | `mattpocock/skills` | Not linked in Claude Code (built-in `/code-review`) |
+| `design-taste-frontend` | `taste-skill` | `Leonxlnx/taste-skill` | Explicit-only in Codex |
+| `diagnosing-bugs` | `diagnosing-bugs` | `mattpocock/skills` | |
+| `find-animation-opportunities` | `find-animation-opportunities` | `emilkowalski/skills` | |
+| `find-skills` | `find-skills` | `vercel-labs/skills` | |
+| `floorplan` | `floorplan` | `haydenschmitty/floorplan` | |
+| `image-to-code` | `image-to-code-skill` | `Leonxlnx/taste-skill` at `b9ca2fd` | Explicit-only in Codex |
+| `imagegen-frontend-mobile` | `imagegen-frontend-mobile` | `Leonxlnx/taste-skill` at `b9ca2fd` | |
+| `imagegen-frontend-web` | `imagegen-frontend-web` | `Leonxlnx/taste-skill` at `b9ca2fd` | |
+| `impeccable` | `impeccable` | `pbakaus/impeccable` | Has hooks, see below |
+| `improve-animations` | `improve-animations` | `emilkowalski/skills` | |
+| `industrial-brutalist-ui` | `brutalist-skill` | `Leonxlnx/taste-skill` at `b9ca2fd` | |
+| `jury` | `jury` | private copy | Explicit-only in Codex |
+| `microsoft-foundry` | `microsoft-foundry` | `microsoft/azure-skills` | |
+| `minimalist-ui` | `minimalist-skill` | `Leonxlnx/taste-skill` at `b9ca2fd` | |
+| `observability-and-instrumentation` | `observability-and-instrumentation` | `addyosmani/agent-skills` | |
+| `obsidian-markdown` | `obsidian-markdown` | `kepano/obsidian-skills` | |
+| `pick-ui-library` | `pick-ui-library` | `emilkowalski/skills` | |
+| `prototype` | `prototype` | `emilkowalski/skills` | |
+| `review-animations` | `review-animations` | `emilkowalski/skills` | |
+| `security-and-hardening` | `security-and-hardening` | `addyosmani/agent-skills` | |
+| `stack-diagram` | `stack-diagram` | `caru-ini/stack-diagram` | |
+| `stitch-design-taste` | `stitch-skill` | `Leonxlnx/taste-skill` at `b9ca2fd` | |
+| `tdd` | `tdd` | `mattpocock/skills` | |
+| `unslop` | `unslop` | `theclaymethod/unslop` | |
+
+"Explicit-only in Codex" means the skill's `agents/openai.yaml` sets `allow_implicit_invocation: false`: Codex uses it only when called by name.
+
+## 4. Plugins
+
+Codex plugins enabled on purpose. Check `codex plugin list` rather than copying cache paths; marketplace IDs can change between versions, and provider plugins need account sign-in.
+
+| Marketplace | Plugins |
+| --- | --- |
+| `openai-primary-runtime` | `documents`, `spreadsheets`, `presentations`, `pdf`, `template-creator` |
+| `openai-bundled` | `browser`, `visualize`, `computer-use`, `codex-app-tools`, `unified-computer-use`, `chrome` |
+| `openai-curated` | `gmail`, `github`, `google-drive` |
+| `ponytail` | `ponytail` |
+
+Ponytail is installed in both agents. In Codex:
+
+```sh
+codex plugin marketplace add https://github.com/DietrichGebert/ponytail.git
+codex plugin add ponytail@ponytail
+```
+
+Claude Code plugins synced from claude.ai are turned on or off in the app (Customize → Plugins); `enabledPlugins` in `~/.claude/settings.json` only applies to the CLI. Turned off because they repeat a job in the [skill map](skills.md) or make Claude Code behave unlike Codex: `superpowers` (its start hook forces a skill before every reply), `mattpocock-skills` (same `tdd`, `code-review`, `diagnosing-bugs` as the shared store), `engineering`, `design`, `design-skills`, `design-superpowers`, `frontend-design`, `humanizer` (`unslop`), `obsidian-notes` (`obsidian-markdown`) and `supabase-expert` (`supabase`).
+
+Kept: `ponytail`, `skill-creator`, `claude-security`, `pdf-viewer`, `supabase`, `vercel`. Others that repeat nothing (data, product management, productivity…) stay only while they are used: each one adds skill descriptions to every session.
+
+## 5. CLIs
+
+| CLI | Why | Setup |
+| --- | --- | --- |
+| `openspec` | Spec-driven changes in projects that follow the [project standard](../skills/start-project/references/standard.md). Always run `openspec init` with `--scope project`; without it, 2.3.0 installs its skills globally. | `npm install -g @fission-ai/openspec@2.3.0`, then `openspec config set telemetry.enabled false`. Bump the version on purpose and update `start-project` with it. |
+
+## 6. MCP servers
+
+| Server | Current setup | Reproduction |
+| --- | --- | --- |
+| `xcode` | `xcrun mcpbridge` | On a Mac with Xcode: `codex mcp add xcode -- xcrun mcpbridge`. |
+| `openaiDeveloperDocs` | `https://developers.openai.com/mcp` | Only if Codex does not supply it: `codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp`. |
+| `node_repl`, `computer-use` | App-bundled | App-managed; do not recreate from copied paths. |
+| `remote-mcp-spike` | Project-specific, OAuth | Reconnect only if that project needs it. |
+
+A listed server is not proof that it works: run `codex mcp list` and test one harmless call.
+
+## 7. Hooks and local preferences
+
+- `impeccable` has a global `PostToolUse` and a `Stop` hook in Codex that call `~/.agents/skills/impeccable/scripts/impeccable` by absolute path. Rebuild them for each machine; do not copy `~/.codex/hooks.json`.
+- Ponytail hooks are plugin-managed.
+- Claude Code has no global hooks. Projects started with `start-project` get a project `PreToolUse` hook that protects approved tests; it is not wired into Codex.
+- Model, approval, sandbox, notifications and connector permissions are local preferences and are not replicated here.
+
+## Check
+
+Run `python3 scripts/check-skills.py`: it compares the installed skills and links with this file, the skill map and `skills/`. Then, in a fresh session of each agent, confirm the three authored skills appear and use one. For Codex without spending a model call: `codex debug prompt-input "hi"` lists the skills it loads.

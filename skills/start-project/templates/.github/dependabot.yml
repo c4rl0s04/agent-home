@@ -1,0 +1,19 @@
+# Weekly dependency and security updates. Replace the first ecosystem with the
+# project's own (npm, pip, uv, cargo, gomod...) or delete it if there is none.
+version: 2
+
+updates:
+  - package-ecosystem: '{{ecosystem}}'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 5
+    # Minor and patch updates arrive as one PR; majors stay separate for review.
+    groups:
+      minor-and-patch:
+        update-types: ['minor', 'patch']
+
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'

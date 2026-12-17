@@ -16,6 +16,7 @@ The owner's toolkit for starting and developing projects: the authored skills, t
 | `docs/handoff.md` | Where work on agent-home stopped | Read before continuing it |
 | `scripts/skill-usage.py` | Read-only report of skill use from local session logs | Tested by `tests/engineering/test_skill_usage.py` |
 | `scripts/check-skills.py` | Read-only check that installed skills, `docs/setup.md`, `docs/skills.md` and `skills/` agree | Tested by `tests/engineering/test_check_skills.py` |
+| `scripts/build-site.py` | Builds the public page (`site/index.html`) from sections of the docs; `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main` | Renaming a heading the page uses fails the build; update `SECTIONS` in the same change |
 | `tests/engineering/` | Tests for the scripts and the `start-project` approved-tests hook | Run with `python3 -m unittest discover tests/engineering` |
 
 ## Rules

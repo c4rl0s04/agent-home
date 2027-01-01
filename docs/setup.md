@@ -259,13 +259,33 @@ Start from an ordinary Codex project session. Use [orchestrate-change](../skills
 
 **Model endpoint.** Choose the optional [Go pilot](#opencode-go-pilot) or supply the port of an approved host service exposing OpenAI-compatible streaming chat completions at `/v1` and two distinct model IDs. The writer returns patches for tests, code or documentation. The critic receives a fresh review packet. The lead checks and applies changes in a sibling worktree. No worker runs project commands. Keep provider keys and spend limits behind the service. There is no default provider or paid account. If the endpoint is unavailable, delegation stays off.
 
-**macOS and Windows.** With Docker Desktop running Linux containers, build the local image once from Agent Home. Send only the Dockerfile as the build context. From a POSIX shell or Git Bash run
+**macOS and Windows.** Use a local Docker Desktop context running Linux containers and Python 3.9+. Run the following from the Agent Home root. The build sends only the Dockerfile and requires access to the base images and npm. Rebuild when the Dockerfile changes.
+
+On macOS, run these commands in a POSIX shell.
 
 ```sh
-docker build -t agent-home-worker:1.19.6 - < skills/orchestrate-change/scripts/Dockerfile
+docker build -t agent-home-worker:1.19.6 - < skills/orchestrate-change/scripts/Dockerfile &&
+TEST_DOCKER=1 python3 -m unittest discover -s tests/engineering -p test_go_gateway.py -k test_docker_desktop_relay -v
 ```
 
-Select `--runtime docker`. The client connects via [host.docker.internal](https://docs.docker.com/desktop/features/networking/). The image includes OpenCode 1.19.6. Each run has an empty temporary working directory, a read-only image, and no host mounts. This path still needs device verification.
+On Windows, run these commands in PowerShell.
+
+```powershell
+Get-Content -Raw skills/orchestrate-change/scripts/Dockerfile | docker build -t agent-home-worker:1.19.6 -
+if ($LASTEXITCODE -ne 0) { throw 'Worker image build failed' }
+$previous = $env:TEST_DOCKER
+try {
+    $env:TEST_DOCKER = '1'
+    py -3 -m unittest discover -s tests/engineering -p test_go_gateway.py -k test_docker_desktop_relay -v
+    if ($LASTEXITCODE -ne 0) { throw 'Worker relay check failed' }
+} finally {
+    $env:TEST_DOCKER = $previous
+}
+```
+
+**What to expect.** Look for `test_docker_desktop_relay` with `ok` and one test run. A skip or zero tests leaves the device unverified. This opt-in test checks the local image and runs OpenCode 1.19.6 inside five disposable containers. It exercises both roles, quota exhaustion and interrupted responses for both roles. It uses synthetic inputs and simulates the Go service in memory. No account, provider key, vault or real project is needed. The separate `TEST_OPENCODE` switch runs the Linux Bubblewrap checks.
+
+Select `--runtime docker` for subsequent worker runs. Each run has an empty temporary working directory, a read-only image and no host mounts. If no request reaches the relay, check the image, the local Docker context and [host.docker.internal](https://docs.docker.com/desktop/features/networking/) connectivity to the host loopback interface. Keep the listener on `127.0.0.1` and stop delegation until the check passes. Repeat on each device.
 
 **Linux.** Select `--runtime bwrap` on a merged-/usr system with [Bubblewrap](https://github.com/containers/bubblewrap) and a trusted native OpenCode 1.19.6 executable on PATH. The npm shim alone will not run inside this boundary. The client reaches the service at `127.0.0.1`. The launcher exposes system binaries, libraries, the native CLI and disposable storage. Check the actual isolation with a loopback fixture from Agent Home.
 

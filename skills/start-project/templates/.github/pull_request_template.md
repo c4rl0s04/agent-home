@@ -32,4 +32,4 @@ Closes #
 
 ## Notes for review
 
-<!-- Risks, trade-offs, follow-ups. -->
+<!-- For delegated work, record the reviewed SHA, independent verdict, corrections and unresolved findings. Omit prompts and private context. List risks and external owner steps. -->

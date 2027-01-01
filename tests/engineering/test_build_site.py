@@ -1,6 +1,7 @@
 """Checks the public page builder: it follows the docs and renders their Markdown safely."""
 
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -51,6 +52,34 @@ class BuildSite(unittest.TestCase):
         out = site.render("See [setup](setup.md#4-plugins) and [web](https://x.y).", "docs/skills.md")
         self.assertIn(f'href="{site.BLOB}docs/setup.md#4-plugins"', out)
         self.assertIn('href="https://x.y"', out)
+
+    def test_journey_links_to_the_workflow_and_solo_capture(self):
+        page = site.build()
+        self.assertIn('id="delegation"', page)
+        self.assertIn(f'href="{site.BLOB}skills/orchestrate-change/SKILL.md"', page)
+        self.assertIn(f'href="{site.BLOB}skills/capture-knowledge/SKILL.md"', page)
+        self.assertIn(f'href="{site.BLOB}docs/setup.md#project-notes-over-mcp"', page)
+        self.assertNotIn("Every skill here loads in both", page)
+        self.assertNotIn("[<code>", page)
+
+    def test_public_page_links_resolve_in_the_checkout(self):
+        page = site.build()
+        for href in re.findall(r'<a href="([^"]+)"', page):
+            with self.subTest(href=href):
+                if href.startswith("#"):
+                    self.assertIn(f'id="{href[1:]}"', page)
+                elif href.startswith(site.BLOB):
+                    path, _, fragment = href[len(site.BLOB):].partition("#")
+                    source = site.REPO / path
+                    self.assertTrue(source.is_file())
+                    if fragment:
+                        headings = re.findall(r"^#+ (.+)$", source.read_text(), re.M)
+                        self.assertIn(fragment, [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-")
+                                                 for h in headings])
+
+    def test_code_label_link_resolves_without_interpreting_code_examples(self):
+        self.assertEqual(site.inline("[`a<b`](tool.md) and `[x](file)`", "docs/index.md"),
+                         f'<a href="{site.BLOB}docs/tool.md"><code>a&lt;b</code></a> and <code>[x](file)</code>')
 
     def test_escapes_html_and_keeps_code_literal(self):
         out = site.render("A <b>tag</b> and `**not bold**`.", "x.md")

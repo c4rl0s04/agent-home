@@ -49,7 +49,11 @@ def link(target, source):
 
 def inline(text, source):
     out = []
-    for part in re.split(r"(`[^`]+`)", text):  # code spans are not formatted further
+    for part in re.split(r"(\[`[^`]+`\]\([^)\s]+\)|`[^`]+`)", text):
+        if m := re.fullmatch(r"\[`([^`]+)`\]\(([^)\s]+)\)", part):
+            target = html.escape(link(m.group(2), source))
+            out.append(f'<a href="{target}"><code>{html.escape(m.group(1))}</code></a>')
+            continue
         if part.startswith("`") and part.endswith("`") and len(part) > 1:
             out.append(f"<code>{html.escape(part[1:-1])}</code>")
             continue
@@ -199,7 +203,10 @@ def build(repo=REPO):
     data = floors(repo)
     svg, kit = building_svg(repo, len(data))
     work, work_notes = sizes(repo)
-    skills = "".join(f'<h3>{html.escape(h.lstrip("# "))}</h3>' + render(section(read(repo, "docs/skills.md"), h), "docs/skills.md")
+    delegation = render(section(read(repo, STANDARD), "## Delegated changes"), STANDARD)
+    skill_map = read(repo, "docs/skills.md")
+    skill_intro = render(section(skill_map, "# Skill map").split("\n## ", 1)[0], "docs/skills.md")
+    skills = "".join(f'<h3>{html.escape(h.lstrip("# "))}</h3>' + render(section(skill_map, h), "docs/skills.md")
                      for h in ("## Every project", "## Projects with an interface", "## Only when the context needs it"))
     claims = render(section(read(repo, ARCH), "## What this does not claim"), ARCH)
     have = sum(p["have"] for f in data for p in f["pieces"])
@@ -224,7 +231,8 @@ def build(repo=REPO):
     return fill(read(repo, "site-src/page.html"),
         isocss=read(repo, "site-src/iso.css"), intro=render(intro, "README.md"), born=render(born, "README.md"), svg=svg, kit=kit,
         floors=json.dumps(data), have=have, skip=skip, nfloors=len(data) - 2, floor_buttons=floor_buttons,
-        layers=layer_html, lanes=lanes, work_notes="".join(work_notes), cards=cards, tree=tree, skills=skills,
+        layers=layer_html, lanes=lanes, work_notes="".join(work_notes), delegation=delegation,
+        cards=cards, tree=tree, skills=skills, skill_intro=skill_intro,
         claims=claims, src_arch=src(ARCH), src_std=src(STANDARD), src_skills=src("docs/skills.md"), src_readme=src("README.md"),
         blob=BLOB)
 

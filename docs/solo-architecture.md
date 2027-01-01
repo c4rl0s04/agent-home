@@ -76,7 +76,7 @@ The catalog's floors 9 ("How the agent works") and 10 ("Cost and learning") are 
 | You approve the plan | Owner approves OpenSpec plan and authorizes merge | standard | — | Have |
 | Tests you approve | For M changes that touch critical logic, the agent shows the exact test code and its failing run before you approve it, not only the test seams; other M changes rely on the scenarios in the approved plan | standard, M workflow | 0080 | Have |
 | Approved tests stay untouched | A failing approved test means fix the code. If the agent thinks the test is wrong, it says so and waits for your decision | `AGENTS.md` rule | 0079 | Have |
-| Block with a hook | A Claude Code hook refuses edits to committed test files on the approved-tests path; drafts stay editable until you approve and they are committed | template `.claude/settings.json` + hook script | — | Have |
+| Block with a hook | The optional Claude Code hook blocks selected tools from editing committed acceptance tests. Drafts remain editable. | template `.claude/settings.json` + hook script | — | Have |
 | Warn when rules change | If a request contradicts `AGENTS.md`, the agent asks whether to update the rules | `AGENTS.md` rule | 0075 | Have |
 | Signed approvals | Cryptographic receipts and verifiers | prototype, removed 2026-12-17 (Git history) | — | Skip (frozen) |
 | Role permissions | Separate agent and owner identities | — | — | Skip |
@@ -113,11 +113,11 @@ The catalog's floors 9 ("How the agent works") and 10 ("Cost and learning") are 
 
 | Piece | For us | Where it lives | CAP | Status |
 | --- | --- | --- | --- | --- |
-| Rules each session | Short `AGENTS.md`, imported by `CLAUDE.md` | templates | 0137 | Have |
+| Rules each session | Short `AGENTS.md` with an optional Claude Code import | templates | 0137 | Have |
 | Folder context | A short `AGENTS.md` in folders with rules of their own, listed in the root `AGENTS.md`; Claude Code loads it when reading files there, Codex through the root list | templates, standard (added 2026-12-17) | — | Have |
 | Project skills | OpenSpec skills committed with the project | `openspec init` | 0138 | Have |
 | Explain each option | Global instruction | — | 0136 | Have |
-| Review by another model | For complex M changes | `orchestrate-change` | — | Have |
+| Review by another model | For delegated M changes, require an independent review of the full branch | `orchestrate-change` | — | Have |
 
 ### 9 · Cost and learning: what does it cost, and do you learn from each round?
 
@@ -171,6 +171,6 @@ Outside agent-home, and decided per project; Biwenger Stats is set aside for now
 
 ## What this does not claim
 
-- The hook and the rules guide and block the agent in normal use. They are not independent enforcement: an agent with shell access can still work around a hook, and you approve and merge your own PRs. For personal projects, PR review is the accepted safeguard.
+- The approved-test hook runs only in Claude Code and covers selected editing tools. Codex and shell commands have no such guard here. Compare approved tests with the original commit and review the PR before authorizing a merge.
 - Mutants are applied by judgment, only to critical logic, not by a coverage target.
 - The skipped pieces stay documented in the catalog, and the roadmap in the Git history, if a project later becomes critical or gains collaborators.

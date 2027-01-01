@@ -14,7 +14,7 @@ Default working agreements for every coding agent in every repository. Follow th
 
 ## Private notes
 
-- Only the lead session uses `capture-knowledge`. On resuming a project, consult its note when useful. After a meaningful decision, verified milestone, reusable explanation or owner-confirmed update, apply the skill before handing back, even without a reminder. Skip routine work and respect opt-outs.
+- Only the lead uses `capture-knowledge`. Keep delegation in a project-only session. Close workers and discard temporary exchanges before opening a separate solo session for private notes. On resuming a project, consult its note when useful. After a meaningful decision, verified milestone, reusable explanation or owner-confirmed update, apply the skill before handing back, even without a reminder. Skip routine work and respect opt-outs.
 - Use only the owner's configured private notes with permitted access. Prefer the scoped `project_notes` server when present. Never switch to raw files after an MCP failure or denial. Keep notes out of worker prompts and project files. Leave note commits and publication to the owner unless explicitly requested.
 
 ## Boundaries and approvals

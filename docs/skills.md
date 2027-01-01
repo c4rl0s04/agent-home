@@ -1,10 +1,10 @@
 # Skill map
 
-Which skill to use at each moment of the [project standard](../skills/start-project/references/standard.md). This file is a reference: it is not loaded every session. Each project's `AGENTS.md` names only the few skills that apply to it, in its "Skills" section, which `start-project` fills from this map.
+Use the skills that fit the change. Codex reads shared skills and the project’s OpenSpec workflows. Claude Code is optional. [Machine setup](setup.md) explains how to configure either profile.
 
 ## Rules for this map
 
-- It names only skills that Claude Code and Codex both load: the shared store `~/.agents/skills/` (linked from `~/.claude/skills/`), the Ponytail plugin installed in both, or the OpenSpec skills each project installs. Setting up the machine is in [setup.md](setup.md).
+- This map is a reference. `start-project` selects relevant entries for the project’s `AGENTS.md`. Check availability in each configured client. Install project workflows in the repository and keep private notes out of worker sessions.
 - Names are the `name:` in each `SKILL.md`, which is what both agents show. Some folders have a different name (for example the folder `taste-skill` holds `design-taste-frontend`).
 - Where several installed skills share a job, the one named here wins. Claude Code plugins that repeat a job in this map are turned off (see [setup.md](setup.md#4-plugins)).
 - *Explicit* marks skills whose authors turned off implicit use in Codex: there, call them by name (`$jury`). Claude Code can pick them on its own.
@@ -15,11 +15,11 @@ Check real use with `python3 scripts/skill-usage.py --days 30`.
 
 | Moment | Skill |
 | --- | --- |
-| Resume a project or save a lasting decision or lesson (global, lead session only) | `capture-knowledge` |
+| Resume or save a lasting decision in a solo lead session with authorized notes access | `capture-knowledge` |
 | Shape an idea | `shape-idea` |
 | Start or adopt a project | `start-project` |
 | Plan, apply and archive an M change | `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`; `openspec-explore` to think before proposing (project skills) |
-| Coordinate a complex approved M change with Codex and isolated OpenCode workers | `orchestrate-change` |
+| Delegate an approved complex or risky M to isolated OpenCode workers when the owner agrees | `orchestrate-change` |
 | Implement behavior test-first | `tdd` |
 | Throwaway prototype to answer a design question | `prototype` |
 | Hard bug or performance regression | `diagnosing-bugs` |
@@ -31,7 +31,7 @@ Check real use with `python3 scripts/skill-usage.py --days 30`.
 | README or docs read by people | `unslop` |
 | Visual map of a codebase, a stack or a concept | `floorplan`, `stack-diagram`, `anatomy` |
 
-`code-review`: Codex uses the shared copy (standards and spec). Claude Code has a built-in `/code-review` (correctness bugs) with the same name, so the shared copy is not linked there and Claude Code uses its built-in one. `ponytail:ponytail-review` is the review both agents run the same way.
+`code-review`: Codex uses the shared copy (standards and spec). Claude Code has a built-in `/code-review` (correctness bugs) with the same name, so the shared copy is not linked there and Claude Code uses its built-in one. `ponytail:ponytail-review` provides the shared review when installed. A delegated change also needs an independent verdict from a different model.
 
 ## Projects with an interface
 

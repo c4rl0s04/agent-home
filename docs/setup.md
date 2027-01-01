@@ -74,7 +74,7 @@ python3 "$HOME/.agents/skills/capture-knowledge/scripts/find_project.py"
 
 Expect one relative note path. The helper uses local Git metadata and Python 3.9+. On Windows you can use `py -3` in place of `python3`. To test end to end, use a disposable private copy. Discuss a decision and check the note diff, repeat the decision and check that the diff stays unchanged, then try a typo fix. Only the first pass should add text. With access removed, expect a brief notice for a missed decision and no new file.
 
-This runs when a session loads the global instructions and skill. A web chat without that setup needs the private notes instructions and access in that session. There is no background import. [Optional Git sync](#sync-between-machines) handles a reviewed project append. Review other private edits separately before switching machines.
+Capture runs in a local lead session. After delegated work, close the workers and remove temporary prompts and replies. From the trusted project checkout, start a separate [solo notes session](#project-notes-over-mcp) with `--capture` for a verified decision. If access fails, report the pending capture privately and stop. [Optional Git sync](#sync-between-machines) handles a reviewed project append. Review other private edits separately before switching machines.
 
 ### Project notes over MCP
 
@@ -255,7 +255,7 @@ The [launcher](../skills/start-project/scripts/code_context.py) builds an ignore
 
 ### Isolated workers
 
-Start from an ordinary Codex project session. Use [orchestrate-change](../skills/orchestrate-change/SKILL.md) for complex, approved work. Keep Claude optional. No worker setup is needed for routine changes.
+Handle S and simple M changes directly. For a complex or risky M, agree the plan and the scope of delegation first. Start [orchestrate-change](../skills/orchestrate-change/SKILL.md) from a project-only Codex session. Codex owns the worktree and checks. Workers receive only approved excerpts. Never start a worker from a notes session.
 
 **Model endpoint.** Choose the optional [Go pilot](#opencode-go-pilot) or supply the port of an approved host service exposing OpenAI-compatible streaming chat completions at `/v1` and two distinct model IDs. The writer returns patches for tests, code or documentation. The critic receives a fresh review packet. The lead checks and applies changes in a sibling worktree. No worker runs project commands. Keep provider keys and spend limits behind the service. There is no default provider or paid account. If the endpoint is unavailable, delegation stays off.
 
@@ -323,7 +323,7 @@ TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_go_gatewa
 
 - `impeccable` has a global `PostToolUse` and a `Stop` hook in Codex that call `~/.agents/skills/impeccable/scripts/impeccable` by absolute path. Rebuild them for each machine; do not copy `~/.codex/hooks.json`.
 - Ponytail hooks are plugin-managed.
-- Claude Code has no global hooks. Projects started with `start-project` get a project `PreToolUse` hook that protects approved tests; it is not wired into Codex.
+- Claude Code has no global hooks. Projects configured for Claude Code can use the project `PreToolUse` hook for approved tests. It covers selected Claude editing tools only. Codex relies on the project rule, a diff against the approved commit and PR review.
 - Model, approval, sandbox, notifications and connector permissions are local preferences and are not replicated here.
 
 ## Check

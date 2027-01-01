@@ -2,7 +2,7 @@
 
 Where work on agent-home stopped. Overwrite it when work resumes; history lives in Git.
 
-**Updated:** 2027-01-01 · **State:** The optional Go relay and both worker roles were tested with simulated replies on Linux. Native device checks remain open. Web capture is out of scope.
+**Updated:** 2027-01-01 · **State:** The setup checker supports Codex alone or both clients. The worker relay has separate Linux and Docker Desktop checks with simulated replies. The project templates and public guide now distinguish solo work, delegation and private capture. Native device checks remain open.
 
 ## Goal agreed with the owner
 
@@ -18,11 +18,11 @@ Agent Home covers machine setup, project creation (`shape-idea` → `start-proje
 ## Done
 
 - Removed the Agent Home 2.0 roadmap, its designs, the contract verifier with its tests, `docs/baseline.md`, the Windows installer and the plugin snapshot.
-- `start-project`, `shape-idea`, `orchestrate-change` and `global/AGENTS.md` are linked from the repository on this Mac; Codex discovery checked with `codex debug prompt-input`.
+- `start-project`, `shape-idea`, `orchestrate-change` and `global/AGENTS.md` are linked from the repository on the previously checked Mac. Codex discovery was checked with `codex debug prompt-input`.
 - Claude Code now links every shared skill except `code-review`; `floorplan` and `stack-diagram` moved into `~/.agents/skills/`.
 - `docs/setup.md` replaces `environment.md`; `docs/skills.md` uses the skills' `name:` and marks the ones Codex runs only when called by name.
 
-- Rules reviewed one by one: each lives in one layer (table in the standard). Global `AGENTS.md` ~350 words, project template ~560. Owner-approved acceptance tests only for M changes touching critical logic; mutants in one line; no property tests; no AI attribution anywhere (global rule and `~/.claude/settings.json`). The standard's revision log moved to `docs/standard-history.md`.
+- Rules reviewed one by one: each lives in one layer (table in the standard). Owner-approved acceptance tests only for M changes touching critical logic; mutants in one line; no property tests; no AI attribution anywhere (global rule and `~/.claude/settings.json`). The standard's revision log moved to `docs/standard-history.md`.
 
 - Approved-tests cycle: drafts under the approved-tests path stay editable; committing them after the owner's approval makes them approved, and the hook blocks only committed files there. `orchestrate-change` requires those tests before delegating a change that touches critical logic. `docs/solo-architecture.md` no longer lists property tests.
 
@@ -38,12 +38,12 @@ Agent Home covers machine setup, project creation (`shape-idea` → `start-proje
 
 ## Next
 
-1. Try the new template on the next project or adoption and note what was missing.
+1. After integration, check the published journey, links and skill map. Try the template on the next real project or adoption.
 2. Follow [private notes setup](setup.md#private-notes), run the [live MCP test](setup.md#project-notes-over-mcp) and check the first capture with a disposable copy on each machine. Then try [Git sync](setup.md#sync-between-machines) in both directions.
-3. Check CodeGraph on both machines with a known caller and test. Test the worker image on Docker Desktop. Once the owner authorizes a live pilot, check billing controls, quota and a deliberately faulty patch before using real project excerpts. Verify the owner gates and solo capture.
+3. Check CodeGraph on both machines with a known caller and test. Run the [Docker Desktop relay check](setup.md#isolated-workers) on each device. Once the owner authorizes a live pilot, check billing controls, quota and a deliberately faulty patch before using real project excerpts. Verify the owner gates and solo capture.
 4. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
 
 ## Notes
 
-- The approved-tests hook is not wired into Codex; left out on purpose, together with CI for agent-home and Windows checks, until a project needs them.
+- The optional approved-tests hook is specific to Claude Code. Check the diff against the approved commit in Codex. The Pages workflow runs after integration. Agent Home has no PR test workflow.
 - Windows is not verified: links there need Developer Mode or `mklink /D`.

@@ -6,7 +6,6 @@
 
 - **Type:** {{personal | university}} project. {{For a university project keep: "The assignment brief, permitted technologies, rubric and deliverables are the source of truth; keep solutions understandable and proportionate to the assignment." Delete this placeholder for a personal project.}}
 - **Users:** {{who uses it}}.
-- **Status:** tracked in the owner's notes repository, `projects/{{project-slug}}.md`.
 
 ## Stack
 
@@ -43,8 +42,8 @@ Read `CONTEXT.md` before planning or changing domain behavior; use its terms in 
 ## Development
 
 - New or changed behavior and reproducible bugs are built test-first with `tdd`. If test-first is not practical, say why and how it was verified instead. Never weaken, skip or delete a test to get green.
-- Critical logic here: {{money, data sync, permissions, irreversible operations… or "none"}}. For it, break the code on purpose to confirm the tests catch it, then restore it.
-- **Approved tests** live in `{{tests/acceptance/}}` and are used only for M changes that touch critical logic: one test per agreed scenario, drafted there, shown failing and approved by the owner before implementing. Commit them only after approval: a committed test there is approved. Never change an approved test without the owner's approval; if one fails, fix the code. `.claude/hooks/protect-approved-tests.py` blocks edits to committed tests on that path in Claude Code; keep the path in `.claude/settings.json` in sync.
+- Critical logic here: {{money, data sync, permissions, irreversible operations… or "none"}}. For critical logic, temporarily break a condition, confirm the tests catch it and restore it.
+- **Approved tests** live in `{{tests/acceptance/}}` and are used only for M changes that touch critical logic: one test per agreed scenario, drafted there, shown failing and approved by the owner before implementing. Commit them only after approval: a committed test there is approved. Never change an approved test without the owner's approval; if one fails, fix the code. Compare this path against the approved commit before integration. The optional Claude Code hook covers selected editing tools only. Codex and shell commands rely on the rule and diff review.
 - Throwaway files go in `.scratch/` (git-ignored); nothing outside it may depend on it.
 - If a request contradicts these rules, ask whether to update them first.
 
@@ -54,9 +53,10 @@ Read `CONTEXT.md` before planning or changing domain behavior; use its terms in 
 
 ## Workflow
 
-- **S** (bug fix, tweak): issue → branch → regression test first when applicable → implementation → checks → PR.
-- **M** (feature or behavior change): OpenSpec change with `openspec-propose`, owner approval, implementation with `openspec-apply-change`, PR, then `openspec-archive-change` after merge. `openspec/specs/` describes current behavior; read the relevant spec before changing an area.
-- **L** (new area, architecture, data model, security): update `docs/product/brief.md` and add an ADR in `docs/adr/` before the OpenSpec changes.
+- **S** (bug fix, tweak). Work directly from the issue on a branch. Add a regression test when applicable, run checks and open a PR.
+- **M** (feature or behavior change). Read the relevant spec in `openspec/specs/`, plan with `openspec-propose` and obtain owner approval. Implement simple changes directly with `openspec-apply-change`. Open a PR and use `openspec-archive-change` after the authorized merge.
+- **L** (new area, architecture, data model, security). Update the brief and relevant ADRs, then split the work into independently reviewable M changes.
+- **Delegation is optional.** For a complex or risky M, use `orchestrate-change` only with owner approval for the scope and shared excerpts. Codex owns the separate worktree, applies patches and runs checks. Workers receive project excerpts only. A missing independent review blocks completion of delegated work. Require a fresh PASS for the full branch.
 
 ## Done means
 

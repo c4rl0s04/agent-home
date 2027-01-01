@@ -1,6 +1,6 @@
 ---
 name: start-project
-description: Start a new project or bring an existing one up to the owner's project standard - AGENTS.md, CLAUDE.md, domain context when relevant, product brief, ADRs, CI, PR and issue templates, and OpenSpec for spec-driven changes, working the same for Claude Code and Codex. Use when the user wants to start, scaffold, bootstrap or set up a new project or repository, or to adopt, apply or align an existing project with "the standard", "the template" or OpenSpec.
+description: Start a new project or bring an existing one up to the owner's project standard - AGENTS.md, optional Claude Code support, domain context when relevant, product brief, ADRs, CI, PR and issue templates, and OpenSpec for spec-driven changes, with Codex as the default client. Use when the user wants to start, scaffold, bootstrap or set up a new project or repository, or to adopt, apply or align an existing project with "the standard", "the template" or OpenSpec.
 ---
 
 # Start a project
@@ -15,7 +15,7 @@ Two modes:
 ## 1. Understand the project
 
 - **Adopt:** read the README, any existing `AGENTS.md`/`CLAUDE.md`, the package or build files, CI workflows and the folder structure before asking anything. Find the real install, dev and check commands.
-- **New:** first find the idea note. Ideas live in the owner's notes repository (a folder with `ideas/` and `projects/`, kept private): use the current folder if it has `ideas/`, otherwise ask where it is. If the session runs in the notes repository, ask for the project folder and create or adopt the project there. Pick the note in this order: the idea the owner named; else `ideas/<folder-name>.md` matching the project folder; else list the ideas marked "Ready to start" in `ideas/README.md` and ask which one, or whether there is none. Confirm the note you picked before using it. If its "Ready to start" section is complete, use it as the source for the brief, the ADRs (architecture and technology decisions) and `docs/decisions.md` (product decisions), and ask only about gaps. If it is missing or has blocking open questions, say so and offer to shape the idea first with `shape-idea`, which saves the answers in that note (template: `shape-idea`'s `templates/idea.md`). Without a note, ask only what you cannot decide sensibly yourself, in one short round:
+- **New:** use an idea note when the owner has selected a private notes workflow. Otherwise start from the supplied brief and ask only about gaps. Ideas live in the owner's notes repository (a folder with `ideas/` and `projects/`, kept private): use only an authorized folder and skip lookup when unavailable. If the session runs in the notes repository, ask for the project folder and create or adopt the project there. Pick the note in this order: the idea the owner named; else `ideas/<folder-name>.md` matching the project folder; else list the ideas marked "Ready to start" in `ideas/README.md` and ask which one, or whether there is none. Confirm the note you picked before using it. If its "Ready to start" section is complete, use it as the source for the brief, the ADRs (architecture and technology decisions) and `docs/decisions.md` (product decisions), and ask only about gaps. If it is missing or has blocking open questions, say so and offer to shape the idea first with `shape-idea`, which saves the answers in that note (template: `shape-idea`'s `templates/idea.md`). Without a note, ask only what you cannot decide sensibly yourself, in one short round:
   - What it is and who uses it (personal or university project).
   - The first useful version, and what is out of scope.
   - Constraints: hosting, data, required or excluded technologies.
@@ -28,6 +28,8 @@ Two modes:
 - For new and adopted projects, apply the [code context rule](references/standard.md#code-context). Include a launch hint only for projects that benefit. Skip setup on an empty scaffold.
 - Choose the smallest testing setup that fits the stack and risk: reuse existing test tooling, or propose a runnable behavior-test command for new projects with testable logic. Identify important public seams and verification expectations. No new dependency without explaining the need.
 
+Use Codex alone by default for a new repository. Include Claude Code support when requested or already in use. Preserve existing client files during adoption. OpenCode workers, a paid plan and a private vault are optional.
+
 List the files you will create or change, the stack (new), the commands, and anything you will not set up. Name any step only the owner can do (a sign-in, a dashboard setting, a secret) so it is not discovered halfway. For adopt, show what changes in each existing file. Wait for the owner's go-ahead.
 
 ## 3. Write the base files
@@ -37,7 +39,7 @@ Copy from `templates/` and replace every `{{...}}` placeholder with real project
 | File | New | Adopt |
 |---|---|---|
 | `AGENTS.md` | Always | Merge: keep the project's facts, add missing Commands, Boundaries, State outside the repository, Domain (if relevant), Development, Workflow, Done means |
-| `CLAUDE.md` | Always (`@AGENTS.md`) | Add if missing. If it has its own content, move project facts into `AGENTS.md` and keep the import |
+| `CLAUDE.md` | Only with Claude Code (`@AGENTS.md`) | Only for Claude Code, add if missing. If it has its own content, move project facts into `AGENTS.md` and keep the import |
 | `CONTEXT.md` | When there is a meaningful domain; use template | Keep existing context docs and add agreed terms incrementally for areas touched; never invent or mass rename |
 | `CONTEXT-MAP.md` | Only if multiple bounded contexts need it | Only if needed; link context-specific documents |
 | Folder `AGENTS.md` | Only for folders with rules of their own (always `tests/acceptance/` when critical logic is named); list them in the root `AGENTS.md` Structure | Only for folders a change touches |
@@ -49,7 +51,9 @@ Copy from `templates/` and replace every `{{...}}` placeholder with real project
 | `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/task.md` | Copy | Add if missing |
 | `.github/dependabot.yml` | Set the project's package ecosystem | Add if missing; keep an existing one |
 | `.gitignore` | Include `.scratch/` | Add `.scratch/` if missing |
-| `.claude/settings.json`, `.claude/hooks/protect-approved-tests.py` | Copy; set the approved-tests path in the hook command | Merge the `PreToolUse` hook and the `attribution` settings into an existing `.claude/settings.json`; never overwrite it |
+| `.claude/settings.json`, `.claude/hooks/protect-approved-tests.py` | Only with Claude Code, set the approved-tests path in the hook command | Only for Claude Code, merge the `PreToolUse` hook and the `attribution` settings into an existing `.claude/settings.json`; never overwrite it |
+
+For a project without critical logic, omit the approved-tests paragraph and folder. Keep the delegation rule conditional and leave private note locations out of the repository.
 
 Fill the `AGENTS.md` "Critical logic" line with the owner (it decides when owner-approved acceptance tests apply), and the "Skills" section from agent-home `docs/skills.md` with only the skills this project needs. For a project with an interface, ask the owner which style skill fits and offer to write `DESIGN.md` before the first screen, as the standard's "Interface work" section says.
 
@@ -59,17 +63,21 @@ In a new project, scaffold the app first (for example `create-next-app`) and wri
 
 ## 4. Set up OpenSpec
 
-The OpenSpec skills call the `openspec` command, so the CLI must be installed globally. Check with `openspec --version`. If it is missing, ask the owner before installing it with `npm install -g @fission-ai/openspec@2.3.0` and turning telemetry off with `openspec config set telemetry.enabled false`. Use version 2.3.0 unless the owner has moved to a newer one on purpose.
+The OpenSpec skills need the `openspec` command on PATH. Check with `openspec --version`. If it is missing, ask the owner before installing it with `npm install -g @fission-ai/openspec@2.3.0` and turning telemetry off with `openspec config set telemetry.enabled false`. Use version 2.3.0 unless the owner has moved to a newer one on purpose.
 
-From the project root:
+Run one command from the project root. For Codex alone use
+
+```sh
+openspec init --tools codex --scope project --no-animation
+```
+
+For a project that also supports Claude Code use
 
 ```sh
 openspec init --tools "claude,codex" --scope project --no-animation
 ```
 
-Keep the quotes: PowerShell otherwise splits `claude,codex` into two arguments and init fails.
-
-`--scope project` keeps the skills inside the project; without it, OpenSpec 2.3.0 installs them globally for every project. This creates `openspec/` and the workflow skills in `.agents/skills/` (Codex), with relative symlinks from `.claude/skills/` (Claude Code). On Windows, Git may check symlinks out as plain files: if Claude Code does not list the OpenSpec skills, run `openspec init` again on that machine. Commit them with the project so every agent and every machine gets the same workflow. Then replace the generated `openspec/config.yaml` with the template and fill in its `context`.
+Keep the quotes around the two clients in PowerShell. Project scope installs workflows in `.agents/skills/` and adds relative links in `.claude/skills/` only for the dual setup. On Windows, check that Git preserved the links before relying on them. Review changes to existing integrations and commit the project workflows. Fill in the template for `openspec/config.yaml`, preserving existing project rules during adoption.
 
 Run `openspec validate --all` to confirm the setup is readable.
 
@@ -94,5 +102,5 @@ Project skills load from the folder the agent session starts in. Start sessions 
 
 - Do not create a remote repository, push, merge or deploy without the owner asking for it.
 - Do not overwrite existing files in adopt mode; show the change first.
-- Write all repository content (code, docs, specs, commits) in English. The template `.claude/settings.json` turns Claude Code's default AI attribution off; the global instructions forbid it for every agent.
-- Keep it proportional: a small tool needs `AGENTS.md`, `CLAUDE.md`, CI and OpenSpec, not a brief and five ADRs.
+- Write all repository content (code, docs, specs, commits) in English. The optional template `.claude/settings.json` turns Claude Code's default AI attribution off; the global instructions forbid it for every agent.
+- Keep it proportional: start a small tool with `AGENTS.md`, CI and OpenSpec. Add a brief or an ADR when it serves a specific decision.

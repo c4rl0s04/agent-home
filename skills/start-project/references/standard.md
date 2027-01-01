@@ -23,10 +23,10 @@ A rule that lives only in this document reaches no agent. When a rule changes he
 - **Test behavior first.** For new or changed observable behavior and reproducible bugs, work in small Red → Green → Refactor cycles at public interfaces. Justify exceptions and verify another way when test-first is not practical. Passing tests alone do not prove TDD was followed.
 - **Every phase leaves an artifact.** A phase that produces nothing reviewable did not happen.
 - **Rules that matter become checks.** An instruction in `AGENTS.md` guides the agent; a required, independently trusted check can enforce a rule at the integration boundary. Local hooks and agent-writable CI alone are not proof of enforcement. Add a rule only for a real problem.
-- **Humans own the gates.** The owner approves plans before implementation and authorizes each merge; deployment is authorized separately. The details are in the global `AGENTS.md`.
-- **Load only what the task needs.** `AGENTS.md` and `CLAUDE.md` load in every session, so keep them short. Briefs, decisions, ADRs and specs are read on demand, and only the parts a change touches.
+- **Humans own the gates.** The owner approves M plans before implementation and authorizes each merge. Deployment needs separate approval. The details are in the global `AGENTS.md`.
+- **Load only what the task needs.** Keep `AGENTS.md` short. The optional Claude Code entry point imports it. Briefs, decisions, ADRs and specs are read on demand, and only the parts a change touches.
 - **Context lives next to what it explains.** A folder with rules of its own carries a short `AGENTS.md` (5 to 15 lines): what it holds, what must not change, where related things are. The root `AGENTS.md` lists those folders. Only where an agent would otherwise guess wrong, never in every folder.
-- **One session per change.** Start a fresh session for each S task or M change, opened in the project folder, and clear the context between unrelated work. The repository (specs, tasks, notes) carries what the next session needs, not the conversation.
+- **Start each change in a fresh project session.** Use the repository’s specs, tasks and tests to resume work. Keep private notes in a separate solo session.
 
 The [solo developer architecture](../../../docs/solo-architecture.md) explains which engineering practices this standard adopts for one developer and which it skips.
 
@@ -37,12 +37,19 @@ Decide the size before starting. When unsure, pick the larger one.
 | Size | Typical work | Flow |
 |---|---|---|
 | **S** | Bug fix, small tweak, dependency bump, copy change | Issue → branch → regression test first when applicable → implementation → checks → PR |
-| **M** | A feature or behavior change | OpenSpec change (proposal, delta specs, design, tasks with test seams) → approval → approved acceptance tests when it touches critical logic → TDD implementation → checks → PR → archive |
-| **L** | New project, architecture, data model or security change | Brief, domain model and ADRs first, then one or more M changes |
+| **M** | A feature or behavior change | OpenSpec change (proposal, delta specs, design, tasks with test seams) → approval → approved acceptance tests when it touches critical logic → TDD implementation → checks → PR → authorized merge → archive |
+| **L** | New project, architecture, data model or security change | Brief and domain model → architecture decisions → separately reviewable M changes |
 
-An S change that turns out to change behavior users rely on becomes M: stop and write the OpenSpec change.
+Handle S and simple M changes directly. If a fix changes behavior people rely on, stop and propose an M change. Split L work before implementation. Use [CodeGraph](../../../docs/setup.md#code-context) when a change spans modules and the index helps trace callers.
 
-A complex or risky M change can run with `orchestrate-change` once its plan is approved: Codex coordinates, applies scoped patches in a separate worktree and verifies them. OpenCode uses one model to propose each patch and another to review the resulting diff against the spec. The owner approves the plan and authorizes integration. The orchestrator may execute an explicitly authorized merge; workers may not.
+## Delegated changes
+
+For a complex or risky M change, the owner can authorize [`orchestrate-change`](../../orchestrate-change/SKILL.md) after approving the plan. Agree which excerpts may leave the project. If the change touches critical logic, get the failing acceptance tests approved and committed first.
+
+1. **Codex sets up.** The lead checks the baseline, creates a separate worktree and selects the project excerpts the writer needs. Private notes stay outside this session.
+2. **OpenCode drafts.** The writer proposes a patch from the selected text. Codex inspects the paths, applies the patch and runs the tests. Workers cannot commit or edit approved tests.
+3. **A second model reviews.** The reviewer sees the contract, diff and test evidence. A missing review blocks completion. After corrections, require a fresh verdict and a final review of the whole branch.
+4. **The owner decides.** Codex reports the checks and open risks. Only the owner can authorize merging the reviewed revision. After workers close, the lead can record a decision in a [solo notes session](../../../docs/setup.md#project-notes-over-mcp).
 
 ## Domain modeling (proportional DDD)
 
@@ -66,7 +73,7 @@ The tests that encode what the owner agreed are the contract; the agent must not
 
 - **Acceptance tests (M changes that touch critical logic).** Critical logic is what the project's `AGENTS.md` names (money, data synchronization, permissions, irreversible operations). Other M changes rely on the scenarios approved in the OpenSpec plan. After the plan is approved, the agent drafts one test per agreed scenario under the project's approved-tests path (`tests/acceptance/` unless `AGENTS.md` names another), runs them and shows the exact test code and the failing run before implementing. The owner approves those tests, or the plan and tests together when the tests are drafted with the plan. Drafts stay uncommitted until approved; committing them is what marks them approved, so commit them only after the owner's approval, before implementing.
 - **Approved tests stay untouched.** If an approved test fails, fix the code. If the agent believes the test itself is wrong, it says why and waits for the owner's decision. Changing an approved test needs the owner's explicit approval of that change. Never weaken, skip or delete a test to get green.
-- **Hook.** In Claude Code, the template's `PreToolUse` hook blocks `Edit`, `Write`, `MultiEdit` and `NotebookEdit` on files under the approved-tests path that are already committed; uncommitted drafts stay editable. The owner makes approved changes to committed tests. It is a guard against mistakes, not independent enforcement: shell commands are not covered, and PR review stays the safeguard.
+- **Optional Claude Code hook.** In projects configured for Claude Code, the template's `PreToolUse` hook blocks `Edit`, `Write`, `MultiEdit` and `NotebookEdit` on files under the approved-tests path that are already committed; uncommitted drafts stay editable. The owner makes approved changes to committed tests. The hook does not cover shell commands or Codex. Compare the approved paths with the approved commit before integration and inspect the PR diff.
 - **Engineering tests** (unit, regression and other tests the agent adds while implementing) stay agent-maintained, within the same never-weaken rule. Bug fixes still start with a regression test.
 - **Mutants by risk.** For critical logic, break the code on purpose (change a condition, remove a guard), confirm the tests fail, then restore it.
 
@@ -75,7 +82,7 @@ The tests that encode what the owner agreed are the contract; the agent must not
 - **Assumptions.** Anything the agent decides that the owner did not ask for is listed as an assumption in the OpenSpec proposal or the PR, so the owner can review it.
 - **Not verified.** Every PR states what was not checked and why. A missing check is reported, never implied as passing.
 - **Rule changes.** If a request contradicts `AGENTS.md` or this standard, the agent asks whether to update the rules before acting on it.
-- **Delivery.** `main` is protected on GitHub: changes arrive by pull request and need the CI check to pass. Dependabot opens weekly update PRs, which follow the same checks.
+- **Delivery.** Use pull requests and require configured checks to pass. Confirm branch protection on the target repository before claiming it is active. Apply the same review to dependency updates.
 - **Docs follow the change.** Before opening a PR, update only what the change affects: scope or users → `docs/product/brief.md` and an entry in `docs/decisions.md`; vocabulary → `CONTEXT.md`; architecture → an ADR. If none is affected, do not read them.
 - **Scratch work.** Throwaway files go in `.scratch/` (git-ignored). Nothing outside it may depend on it; move anything that becomes necessary to its proper place first.
 
@@ -124,7 +131,7 @@ Projects with sensitive data or external access also add secret scanning and dep
 
 ```text
 AGENTS.md                 # project facts: purpose, stack, commands, structure, boundaries, done criteria
-CLAUDE.md                 # imports AGENTS.md so Claude Code reads the same file as Codex
+CLAUDE.md                 # optional Claude Code import of AGENTS.md
 <folder>/AGENTS.md        # context for a folder with rules of its own, listed in the root AGENTS.md
 CONTEXT.md                # domain terminology and meaning, when relevant
 CONTEXT-MAP.md            # links bounded contexts, only when needed
@@ -136,8 +143,10 @@ openspec/specs/           # how the system behaves today
 openspec/changes/         # planned changes; archive/ holds finished ones
 DESIGN.md                 # visual direction, projects with an interface only
 tests/acceptance/         # owner-approved acceptance tests (default approved-tests path)
-.agents/skills/, .claude/skills/   # OpenSpec workflow skills, generated by `openspec init --scope project`
-.claude/settings.json, .claude/hooks/   # hook that blocks edits to approved tests in Claude Code
+.agents/skills/           # project-scoped OpenSpec workflows for Codex
+.claude/skills/           # optional Claude Code links to the same workflows
+.claude/settings.json     # optional Claude Code settings and approved-test hook registration
+.claude/hooks/            # optional guard for selected Claude Code editing tools
 .github/                  # CI, PR, issue and Dependabot templates
 .scratch/                 # throwaway files, git-ignored
 ```
@@ -156,7 +165,7 @@ Do not write specs for the whole system at once.
 
 1. Make sure `AGENTS.md` lists the real commands, and that CI runs them. This gives the most value for the least effort.
    Add a folder `AGENTS.md` only where a change touches a folder with rules of its own.
-2. Add `CLAUDE.md` and initialize OpenSpec.
+2. Initialize OpenSpec for the configured clients. Preserve existing integrations and add `CLAUDE.md` only for Claude Code.
 3. Write a spec for an area only when a change touches it: describe current behavior, then propose the change.
 4. Record decisions as ADRs when they come up, not retroactively.
 5. Recover domain terminology from existing code, specs and owner-confirmed meanings; add or evolve `CONTEXT.md` for areas touched. Do not silently change vocabulary or public contracts across the repository.
@@ -164,7 +173,6 @@ Do not write specs for the whole system at once.
 
 ## Agent-home
 
-The project note in the owner's notes repository (`projects/`) records where each project stands. Update it after a milestone or a decision that changes what to do next, not after routine commits. Improvements to this standard go into the `start-project` skill in agent-home, with a dated note of what was learned.
-
+Keep the project’s decisions and specs in its repository. When private notes are configured, use [`capture-knowledge`](../../capture-knowledge/SKILL.md) for a milestone or a decision that changes what to do next. Record improvements to this standard with a dated note of what was learned.
 
 The history of this standard, with what each pilot taught, is in agent-home `docs/standard-history.md`.

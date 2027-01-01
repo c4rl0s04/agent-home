@@ -36,13 +36,17 @@ The lead works in this checkout. Only one group is active at a time. Workers see
 
 ## Worker commands
 
-Use [worker.py](scripts/worker.py) with the runtime, port and model IDs from the approved setup. The example uses a POSIX shell. Use fresh files per group and round. Inspect every exit status and stop on failure. Run the second command only after verifying the implementation.
+Use [worker.py](scripts/worker.py) with the approved runtime and provider. Use fresh files per group and round. Inspect every exit status and stop on failure. Start a review only after checking the implementation.
+
+For the [Go pilot](../../docs/setup.md#opencode-go-pilot), check the owner's authorization and billing settings first. The launcher picks the writer and critic by role. Keep the provider key on the host.
 
 ```sh
 worker="$HOME/.agents/skills/orchestrate-change/scripts/worker.py"
-python3 "$worker" implement --runtime "$runtime" --port "$port" --models "$writer" "$critic" --round "$round" < "$task" > "$patch"
-python3 "$worker" review --runtime "$runtime" --port "$port" --models "$writer" "$critic" --round "$round" < "$review" > "$verdict"
+python3 "$worker" implement --runtime "$runtime" --go --round "$round" < "$task" > "$patch"
+python3 "$worker" review --runtime "$runtime" --go --round "$round" < "$review" > "$verdict"
 ```
+
+For a separately authorized local endpoint, replace `--go` with `--port "$port" --models "$writer" "$critic"`. Never switch automatically. If quota, timeout or provider errors interrupt a group, keep the current round, discard partial replies and stop. Record the reset if supplied. Verify availability before resuming the interrupted step.
 
 ## Finish
 

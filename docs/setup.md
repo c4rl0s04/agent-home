@@ -245,7 +245,7 @@ The [launcher](../skills/start-project/scripts/code_context.py) builds an ignore
 
 Start from an ordinary Codex project session. Use [orchestrate-change](../skills/orchestrate-change/SKILL.md) for complex, approved work. Keep Claude optional. No worker setup is needed for routine changes.
 
-**Model endpoint.** Supply the port of an approved host service exposing OpenAI-compatible streaming chat completions at `/v1` and two distinct model IDs. The writer returns patches for tests, code or documentation. The critic receives a fresh review packet. The lead checks and applies changes in a sibling worktree. No worker runs project commands. Keep provider keys and spend limits behind the service. There is no default provider or paid account. If the endpoint is unavailable, delegation stays off.
+**Model endpoint.** Choose the optional [Go pilot](#opencode-go-pilot) or supply the port of an approved host service exposing OpenAI-compatible streaming chat completions at `/v1` and two distinct model IDs. The writer returns patches for tests, code or documentation. The critic receives a fresh review packet. The lead checks and applies changes in a sibling worktree. No worker runs project commands. Keep provider keys and spend limits behind the service. There is no default provider or paid account. If the endpoint is unavailable, delegation stays off.
 
 **macOS and Windows.** With Docker Desktop running Linux containers, build the local image once from Agent Home. Send only the Dockerfile as the build context. From a POSIX shell or Git Bash run
 
@@ -262,6 +262,30 @@ TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_worker.py
 ```
 
 **Boundaries.** Both modes start a fresh OpenCode process with external plugins off and tool permissions denied. The launcher passes no host credentials or notes settings to OpenCode. Network access remains available. Use a trusted endpoint restricted to the intended client, and verify its data policy before sending source. Review stdin manually. The launcher cannot redact a secret pasted into the task or distinguish two aliases of one model. Keep the notes launcher separate. Never run returned text as a command.
+
+### OpenCode Go pilot
+
+Use `--go` only after the owner has authorized the provider and data scope. This option starts a [temporary host relay](../skills/orchestrate-change/scripts/go_gateway.py) on a random loopback port for one invocation. It closes on exit. The existing `--port` and `--models` mode still works with a separately approved endpoint. Never combine those flags with `--go`.
+
+1. In [Go settings](https://opencode.ai/docs/console/go/), check the subscription and disable extra usage (Use balance) and automatic top-ups. The launcher cannot inspect or change billing preferences. Check the [model catalog](https://opencode.ai/inference/go/v1/models) for availability and data handling before sharing source.
+2. Have the host's secret manager supply `OPENCODE_GO_API_KEY` to the launcher. Keep it out of prompts, files, shell history, arguments and workers. A worker receives only a temporary local token. The relay forwards the OpenCode user agent and [one stable session ID](https://opencode.ai/docs/console/gateways) per conversation. It uses only the Go chat endpoint on `opencode.ai`.
+3. From an ordinary project session, use the [worker commands](../skills/orchestrate-change/SKILL.md#worker-commands) with a curated task. Start with disposable text. For Docker Desktop, verify that `host.docker.internal` reaches the host loopback relay. If unreachable, stop and check the local runtime. Never expose the relay on the LAN.
+4. Confirm the writer can propose a patch, then check whether the critic flags a deliberately wrong result. Compare usage in the console before and after the task. Recheck both roles on each device before trusting them with a project.
+
+| Role | Model ID | Output |
+| --- | --- | --- |
+| Implement | `glm-5.3` | Tests, code or documentation as a patch |
+| Review | `kimi-k3.1-pro` | Independent verdict and findings |
+
+The relay checks rolling, weekly and monthly usage before each inference. Each launch permits two requests including auxiliary work, up to 8,192 output tokens each. These are local safeguards. Concurrent clients can consume quota between a usage check and generation. Only account settings prevent paid overage. No automatic top-up, alternate model or provider retry is requested by the relay.
+
+On exhaustion, record the latest reset among the blocked windows and wait. On a timeout, invalid stream or provider error, discard partial output and check usage before another authorized run. A failed review leaves the group unapproved. Keep the worktree and correction count intact.
+
+The following Linux check uses the real CLI and an in-memory provider fixture. No subscription or provider key is needed.
+
+```sh
+TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_go_gateway.py
+```
 
 ## 7. Hooks and local preferences
 

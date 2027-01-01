@@ -6,7 +6,7 @@ The owner's toolkit for starting and developing projects: the authored skills, t
 
 | Path | Holds | Notes |
 | --- | --- | --- |
-| `skills/start-project/`, `skills/shape-idea/`, `skills/orchestrate-change/` | Skills authored here, linked into `~/.agents/skills/` | The project standard is `skills/start-project/references/standard.md`; templates in `skills/start-project/templates/` |
+| `skills/start-project/`, `skills/shape-idea/`, `skills/orchestrate-change/`, `skills/capture-knowledge/` | Skills authored here, linked into `~/.agents/skills/` | The project standard is `skills/start-project/references/standard.md`; templates in `skills/start-project/templates/` |
 | `skills/` (other folders) | Copies of third-party skills removed upstream (MIT, `skills/THIRD_PARTY_NOTICES.md`) | Other shared skills are references in `docs/setup.md` |
 | `global/AGENTS.md` | Global instructions, linked from `~/.codex/AGENTS.md` | Edits here are live on this machine |
 | `docs/setup.md` | One-time machine setup: links, shared skills and origins, plugins, CLIs, MCP, hooks | |

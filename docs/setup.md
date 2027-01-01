@@ -16,16 +16,53 @@ ln -sfn "$PWD/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
 
 ## 2. Skills authored here
 
-`start-project`, `shape-idea` and `orchestrate-change` are written in this repository. Link them, from the repository root; do not copy them:
+`start-project`, `shape-idea`, `orchestrate-change` and `capture-knowledge` are written in this repository. Link them, from the repository root; do not copy them:
 
 ```sh
-for s in start-project shape-idea orchestrate-change; do
+mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
+for s in start-project shape-idea orchestrate-change capture-knowledge; do
   ln -sfn "$PWD/skills/$s" "$HOME/.agents/skills/$s"
   ln -sfn "$HOME/.agents/skills/$s" "$HOME/.claude/skills/$s"
 done
 ```
 
-A `git pull` updates them for both agents. Codex discovery through these links was checked with `codex debug prompt-input`.
+For an existing Windows setup, add the new directory link from PowerShell in this repository. A junction is for local drives. Check existing links before replacing one.
+
+```powershell
+$skill = (Resolve-Path .\skills\capture-knowledge).Path
+foreach ($client in '.agents', '.claude') {
+    $store = Join-Path $HOME "$client\skills"
+    New-Item -ItemType Directory -Force -Path $store | Out-Null
+    $link = Join-Path $store 'capture-knowledge'
+    if (!(Test-Path $link)) { New-Item -ItemType Junction -Path $link -Target $skill }
+}
+```
+
+A `git pull` updates linked skills for both agents. Codex discovery through these links was checked with `codex debug prompt-input`.
+
+### Private notes
+
+Update the toolkit and run the links above once on each machine, including existing installs. Keep the private Git checkout outside all project folders. Set `AGENT_NOTES_DIR` to its absolute path in your own shell profile, never in a project's configuration. Use the actual path on that machine. For example, choose the line for your shell.
+
+```sh
+export AGENT_NOTES_DIR="$HOME/work/private-notes"
+```
+
+```powershell
+$env:AGENT_NOTES_DIR = Join-Path $HOME 'work\private-notes'
+```
+
+Start a fresh session from that shell. The variable locates the vault. File permissions still apply. For a trusted, solo Codex CLI session that should edit the notes, run `codex --add-dir "$AGENT_NOTES_DIR"` from the project. This grants access to the whole checkout. Keep it out of untrusted sessions and worker environments. Where tools share permissions, use a separate private session for capture.
+
+From a project with an existing note, check the match without editing anything.
+
+```sh
+python3 "$HOME/.agents/skills/capture-knowledge/scripts/find_project.py"
+```
+
+Expect one relative note path. The helper uses local Git metadata and Python 3.9+. On Windows you can use `py -3` in place of `python3`. To test end to end, use a disposable private copy. Discuss a decision and check the note diff, repeat the decision and check that the diff stays unchanged, then try a typo fix. Only the first pass should add text. With access removed, expect a brief notice for a missed decision and no new file.
+
+This runs when a session loads the global instructions and skill. A web chat without that setup needs the private notes instructions and access in that session. There is no background import. Review and sync the private changes separately before switching machines.
 
 ## 3. Shared skills from other authors
 

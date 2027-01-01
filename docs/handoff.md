@@ -2,11 +2,11 @@
 
 Where work on agent-home stopped. Overwrite it when work resumes; history lives in Git.
 
-**Updated:** 2026-12-17 · **State:** public toolkit split from the owner's private notes repository.
+**Updated:** 2027-01-01 · **State:** private note capture added to the toolkit. Each installation still needs the link and vault location.
 
 ## Goal agreed with the owner
 
-Agent Home is the source of two things: how a machine is prepared (once) and how a project is born (`shape-idea` → `start-project`). Each project then stands on its own `AGENTS.md` and docs. Every rule lives in one layer:
+Agent Home covers machine setup, project creation (`shape-idea` → `start-project`) and shared workflows such as `capture-knowledge`. Each project then stands on its own `AGENTS.md` and docs. Every rule lives in one layer:
 
 | Layer | Holds |
 | --- | --- |
@@ -33,9 +33,8 @@ Agent Home is the source of two things: how a machine is prepared (once) and how
 ## Next
 
 1. Try the new template on the next project or adoption and note what was missing.
-2. Give the private notes repository the same folder structure: a root `AGENTS.md` as a map, folders such as `me/`, `ideas/`, `projects/` and `knowledge/`, each with its own short `AGENTS.md`.
-3. Describe the local layout (notes repository beside the projects), how a project session reads the notes (`--add-dir`, read-only by default) and when it updates its project note.
-4. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
+2. Follow [private notes setup](setup.md#private-notes) on each machine and check the first capture with a disposable copy.
+3. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
 
 ## Notes
 

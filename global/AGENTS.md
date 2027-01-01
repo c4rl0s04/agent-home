@@ -11,6 +11,11 @@ Default working agreements for every coding agent in every repository. Follow th
 - Verify changed behavior with focused checks appropriate to the repository. Do not run an entire test suite or generate documentation for a trivial edit without a reason.
 - At completion, briefly report what changed, what was verified, and any material uncertainty or remaining work.
 
+## Private notes
+
+- Only the lead session uses `capture-knowledge`. On resuming a project, consult its note when useful. After a meaningful decision, verified milestone, reusable explanation or owner-confirmed update, apply the skill before handing back, even without a reminder. Skip routine work and respect opt-outs.
+- Use only the owner's configured private notes with permitted access. Keep notes out of worker prompts and project files. Leave note commits and publication to the owner unless explicitly requested.
+
 ## Boundaries and approvals
 
 - Treat credentials, user data, authorization, external systems, and destructive operations as trust boundaries. Never expose or commit secrets.

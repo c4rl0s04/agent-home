@@ -27,7 +27,7 @@ class Reply(io.BytesIO):
         return "text/event-stream"
 
 
-class Gateway(unittest.TestCase):
+class SimulatedGo(unittest.TestCase):
     def setUp(self):
         env = patch.dict(os.environ, OPENCODE_GO_API_KEY="provider-canary")
         env.start()
@@ -48,6 +48,19 @@ class Gateway(unittest.TestCase):
             meters["weekly"]["status"] = "rate-limited"
         return Reply(json.dumps({"usage": meters}).encode())
 
+    def completion(self, model, reply, complete=True):
+        frames = []
+        for delta, reason in [({"role": "assistant", "content": reply}, None), ({}, "stop")]:
+            choice = {"index": 0, "delta": delta, "finish_reason": reason}
+            chunk = {"id": "test", "object": "chat.completion.chunk", "created": 1,
+                     "model": model, "choices": [choice]}
+            frames.append("data: " + json.dumps(chunk) + "\n\n")
+        if complete:
+            frames.append("data: [DONE]\n\n")
+        return Reply("".join(frames).encode())
+
+
+class Gateway(SimulatedGo):
     def send(self, relay, model=None, session="ses_test", token=None):
         client = HTTPConnection("127.0.0.1", relay.server_port, timeout=4)
         self.addCleanup(client.close)
@@ -237,15 +250,7 @@ class Gateway(unittest.TestCase):
                 return self.usage(100 if scenario == "quota" else 4)
             payload = json.loads(self.upstream.request.call_args.kwargs["body"])
             reply = "VERDICT: PASS" if payload["model"] == "kimi-k3.1-pro" else "test patch"
-            frames = []
-            for delta, reason in [({"role": "assistant", "content": reply}, None), ({}, "stop")]:
-                chunk = {"id": "test", "object": "chat.completion.chunk", "created": 1,
-                         "model": payload["model"], "choices": [{"index": 0, "delta": delta,
-                                                                  "finish_reason": reason}]}
-                frames.append("data: " + json.dumps(chunk) + "\n\n")
-            if scenario != "truncated":
-                frames.append("data: [DONE]\n\n")
-            return Reply("".join(frames).encode())
+            return self.completion(payload["model"], reply, complete=scenario != "truncated")
 
         self.upstream.getresponse.side_effect = respond
         for role, scenario in [("implement", "ok"), ("review", "ok"), ("implement", "quota"),

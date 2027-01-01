@@ -15,6 +15,7 @@ Check real use with `python3 scripts/skill-usage.py --days 30`.
 
 | Moment | Skill |
 | --- | --- |
+| Resume a project or save a lasting decision or lesson (global, lead session only) | `capture-knowledge` |
 | Shape an idea | `shape-idea` |
 | Start or adopt a project | `start-project` |
 | Plan, apply and archive an M change | `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`; `openspec-explore` to think before proposing (project skills) |

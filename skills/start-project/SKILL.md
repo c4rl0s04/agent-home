@@ -25,6 +25,7 @@ Two modes:
 
 - Identify the domain concepts, relationships and invariants needed for the first useful version from the idea note or the existing repository. Reuse existing terminology and domain docs; confirm ambiguities and any proposed vocabulary changes with the owner. Never guess business rules.
 - Use a single root `CONTEXT.md` for a meaningful domain. If distinct bounded contexts already justify separate vocabularies, use a root `CONTEXT-MAP.md` pointing to context-local `CONTEXT.md` files; document ownership and translations. Do not force DDD patterns or a separate domain layer on a small tool.
+- For new and adopted projects, apply the [code context rule](references/standard.md#code-context). Include a launch hint only for projects that benefit. Skip setup on an empty scaffold.
 - Choose the smallest testing setup that fits the stack and risk: reuse existing test tooling, or propose a runnable behavior-test command for new projects with testable logic. Identify important public seams and verification expectations. No new dependency without explaining the need.
 
 List the files you will create or change, the stack (new), the commands, and anything you will not set up. Name any step only the owner can do (a sign-in, a dashboard setting, a secret) so it is not discovered halfway. For adopt, show what changes in each existing file. Wait for the owner's go-ahead.

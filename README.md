@@ -25,6 +25,7 @@ My toolkit for building software with coding agents: how I prepare a machine onc
 - [`skills/start-project/`](skills/start-project/SKILL.md), [`skills/shape-idea/`](skills/shape-idea/SKILL.md), [`skills/orchestrate-change/`](skills/orchestrate-change/SKILL.md) and [`skills/capture-knowledge/`](skills/capture-knowledge/SKILL.md) are authored here. The project standard and the project templates live inside `start-project`.
 - [`global/AGENTS.md`](global/AGENTS.md): global instructions for every agent.
 - [`docs/setup.md`](docs/setup.md): preparing a machine once: global instructions, linked skills, shared skills and their origins, plugins, CLIs and hooks.
+- [Code context](docs/setup.md#code-context) explains optional CodeGraph sessions for Codex and OpenCode in complex projects.
 - [`docs/skills.md`](docs/skills.md): which skill to use at each moment of the standard.
 - [`docs/solo-architecture.md`](docs/solo-architecture.md): which engineering practices the standard adopts for one developer and which it skips, from the [Hardment catalog](references/engineering-capabilities.md) ([inventory](references/capabilities.yaml), [source](references/hardment.md)).
 - [`docs/standard-history.md`](docs/standard-history.md): what changed in the standard and what each pilot taught.

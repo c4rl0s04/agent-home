@@ -198,12 +198,14 @@ Kept: `ponytail`, `skill-creator`, `claude-security`, `pdf-viewer`, `supabase`, 
 
 | CLI | Why | Setup |
 | --- | --- | --- |
+| `codegraph` | [Optional code context](#code-context) for cross-module changes | `npm install -g @colbymchenry/codegraph@1.6.7` on machines that need it. |
 | `openspec` | Spec-driven changes in projects that follow the [project standard](../skills/start-project/references/standard.md). Always run `openspec init` with `--scope project`; without it, 2.3.0 installs its skills globally. | `npm install -g @fission-ai/openspec@2.3.0`, then `openspec config set telemetry.enabled false`. Bump the version on purpose and update `start-project` with it. |
 
 ## 6. MCP servers
 
 | Server | Current setup | Reproduction |
 | --- | --- | --- |
+| `codegraph` | Local stdio for one Git checkout | [Start a code session](#code-context). No global registration. |
 | `project_notes` | Local restricted stdio, lead only | [Start a scoped session](#project-notes-over-mcp). It only exists in that process. |
 | `xcode` | `xcrun mcpbridge` | On a Mac with Xcode: `codex mcp add xcode -- xcrun mcpbridge`. |
 | `openaiDeveloperDocs` | `https://developers.openai.com/mcp` | Only if Codex does not supply it: `codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp`. |
@@ -211,6 +213,33 @@ Kept: `ponytail`, `skill-creator`, `claude-security`, `pdf-viewer`, `supabase`, 
 | `remote-mcp-spike` | Project-specific, OAuth | Reconnect only if that project needs it. |
 
 A listed server is not proof that it works: run `codex mcp list` and test one harmless call.
+
+### Code context
+
+Use [CodeGraph](https://github.com/colbymchenry/codegraph) when several packages or entry points share code. For small projects, start the usual client. Use a trusted Git checkout with Python 3.9+, Git, CodeGraph and the selected client on PATH. Tested on Linux with CodeGraph 1.6.7 and OpenCode 1.19.6. Check each machine before relying on it.
+
+From the project root, choose one command. Use `sync` alone to prepare or refresh the index without starting a client.
+
+```sh
+ctx="$HOME/.agents/skills/start-project/scripts/code_context.py"
+python3 "$ctx" codex
+python3 "$ctx" opencode
+python3 "$ctx" sync
+```
+
+```powershell
+$ctx = "$HOME/.agents/skills/start-project/scripts/code_context.py"
+py -3 $ctx codex
+py -3 $ctx opencode
+py -3 $ctx sync
+```
+
+The [launcher](../skills/start-project/scripts/code_context.py) builds an ignored `.codegraph/` on first use and syncs it on later launches. The MCP server watches edits during the session. After a branch switch, refresh before trusting results. No install hooks, project instructions or persistent MCP settings are written. Avoid duplicate servers and keep the client in the same checkout.
+
+- **Lead with notes.** Add `--codegraph` to the [solo notes command](#project-notes-over-mcp). Existing read and capture permissions still apply. Keep the notes checkout separate. Never index it or share the lead session with workers.
+- **Source only.** The launcher removes the notes lookup variables and disables CodeGraph telemetry. This is not a sandbox. Review existing client permissions and servers. Source returned to an agent can enter its model context.
+- **Verify.** Run `python3 "$ctx" codex mcp get codegraph --json` or `python3 "$ctx" opencode mcp list` (PowerShell uses `py -3 $ctx`). Check the root and ask for callers of a known symbol. Compare `codegraph callers SYMBOL --json` and `codegraph impact SYMBOL --file PATH --json` with source and a relevant test. Confirm `git status --short` has no new changes.
+- **Fallback.** If startup fails, use the ordinary client and search the source. Inspect an incomplete index before rebuilding it. From Agent Home, `TEST_CODEGRAPH=1 python3 -m unittest discover tests/engineering -p test_code_context.py` checks creation and refresh on disposable code.
 
 ## 7. Hooks and local preferences
 

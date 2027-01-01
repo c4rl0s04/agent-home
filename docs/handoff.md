@@ -2,7 +2,7 @@
 
 Where work on agent-home stopped. Overwrite it when work resumes; history lives in Git.
 
-**Updated:** 2027-01-01 · **State:** project notes can use a scoped Obsidian MCP session. The live test covers the protocol on Linux. Interactive macOS and Windows checks remain open.
+**Updated:** 2027-01-01 · **State:** project notes support opt-in Git sync. Tested with two disposable clones on Linux. Native device checks and web capture remain open.
 
 ## Goal agreed with the owner
 
@@ -33,7 +33,7 @@ Agent Home covers machine setup, project creation (`shape-idea` → `start-proje
 ## Next
 
 1. Try the new template on the next project or adoption and note what was missing.
-2. Follow [private notes setup](setup.md#private-notes), run the [live MCP test](setup.md#project-notes-over-mcp) and check the first capture with a disposable copy on each machine. Keep sync and web capture separate from local access.
+2. Follow [private notes setup](setup.md#private-notes), run the [live MCP test](setup.md#project-notes-over-mcp) and check the first capture with a disposable copy on each machine. Then try [Git sync](setup.md#sync-between-machines) in both directions. Keep web capture separate.
 3. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
 
 ## Notes

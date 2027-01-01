@@ -62,7 +62,7 @@ python3 "$HOME/.agents/skills/capture-knowledge/scripts/find_project.py"
 
 Expect one relative note path. The helper uses local Git metadata and Python 3.9+. On Windows you can use `py -3` in place of `python3`. To test end to end, use a disposable private copy. Discuss a decision and check the note diff, repeat the decision and check that the diff stays unchanged, then try a typo fix. Only the first pass should add text. With access removed, expect a brief notice for a missed decision and no new file.
 
-This runs when a session loads the global instructions and skill. A web chat without that setup needs the private notes instructions and access in that session. There is no background import. Review and sync the private changes separately before switching machines.
+This runs when a session loads the global instructions and skill. A web chat without that setup needs the private notes instructions and access in that session. There is no background import. [Optional Git sync](#sync-between-machines) handles a reviewed project append. Review other private edits separately before switching machines.
 
 ### Project notes over MCP
 
@@ -80,7 +80,7 @@ py -3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py"
 py -3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py" --capture
 ```
 
-The launcher resolves the project with the existing helper, creates a temporary [restricted stdio profile](https://github.com/lstpsche/obsidian-mcp/blob/v6.0.1/docs/access-control.md#restricted-stdio) under the user home and passes a per-run MCP configuration to Codex. Only the two instruction files and the one matched note are readable through this client. The writing mode adds `note_insert` on that note alone. List, lexical search and read work in both modes. The skill requires an existing note and checks for duplicates and conflicts. The server's insert can recreate a missing file, so keep a single writer. Review the diff in the vault after closing Codex. Commits and sync remain separate.
+The launcher resolves the project with the existing helper, creates a temporary [restricted stdio profile](https://github.com/lstpsche/obsidian-mcp/blob/v6.0.1/docs/access-control.md#restricted-stdio) under the user home and passes a per-run MCP configuration to Codex. Only the two instruction files and the one matched note are readable through this client. The writing mode adds `note_insert` on that note alone. List, lexical search and read work in both modes. The skill requires an existing note and checks for duplicates and conflicts. The server's insert can recreate a missing file, so keep a single writer. By default, review the diff in the vault after closing Codex and handle Git separately.
 
 These permissions constrain MCP. A shell with direct access to the vault can still read it. Use only a trusted checkout, tools and account. The launcher requests `agents.enabled=false`, removes the lookup variable from the child environment and keeps the token out of command arguments. Never launch workers inside this session. A separate OS account or sandbox is needed for untrusted code. Normal exit cleans up the temporary profile. After a crash check for stale `.project-notes-*` directories in your home.
 
@@ -97,6 +97,35 @@ finally { Remove-Item Env:TEST_NOTES_MCP }
 ```
 
 Then run the disposable decision and repeat check above in a new interactive session. If the server refuses access, close the session and fix its configuration. Do not grant the entire vault as a workaround.
+
+### Sync between machines
+
+For project sessions, opt in with `--sync` on each computer. Use a normal, clean clone on `main` and an authenticated GitHub CLI (`gh`) with read access to repository metadata. Git itself needs working credentials and a commit identity. Set `AGENT_NOTES_REPO` beside `AGENT_NOTES_DIR` in your own shell profile. Use the exact owner and repository name shown on GitHub in place of the example below. Keep both settings outside your projects.
+
+```sh
+export AGENT_NOTES_REPO="owner/private-notes"
+python3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py" --sync --capture
+```
+
+```powershell
+$env:AGENT_NOTES_REPO = 'owner/private-notes'
+py -3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py" --sync --capture
+```
+
+| Flags | Before opening Codex | After a successful session |
+| --- | --- | --- |
+| Neither | Read the local version | No Git action |
+| `--capture` | Allow additions locally | Leave the note unstaged |
+| `--sync` | Fast-forward the vault, then read | No publication |
+| `--sync --capture` | Fast-forward, then enable additions | Show the added text once for owner review |
+
+1. The launcher checks the pinned repository name and private visibility on GitHub. Both URLs for `origin` must point to the same destination over standard GitHub HTTPS or SSH. It fetches the latest `main` and only moves forward. This updates the whole private checkout before matching the project note.
+2. Use a single writer. Close the session before switching computers. When the only change is an unstaged append to the tracked note, inspect the destination and the full addition in your private terminal. Type `sync` to commit and push that addition. Press Enter to leave it local. Unchanged notes need no prompt. This is a foreground workflow with no timer.
+3. On the other computer, start with `--sync` to receive the update. The two clones only exchange changes through the private remote.
+
+MCP 6 can create an untracked `.obsidian-mcp/ignore` on first use. Sync leaves that file local. Tracked edits to it and other untracked files still block sync.
+
+**If sync stops**, check `git status`, `git diff` and `git diff --cached` inside the private checkout. Resolve unrelated edits, a different branch or local commits yourself before retrying. If the other machine published first, preserve the local addition, fetch and inspect both histories. A failed push can leave a local commit. Check `git log --oneline origin/main..HEAD` after fetching and verify the remote before retrying. Never force a push or discard edits to make sync proceed. If offline, start without `--sync` and review any edits manually later.
 
 ## 3. Shared skills from other authors
 

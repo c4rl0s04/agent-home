@@ -2,7 +2,7 @@
 
 Where work on agent-home stopped. Overwrite it when work resumes; history lives in Git.
 
-**Updated:** 2027-01-01 · **State:** The setup checker supports Codex alone or both clients. The worker relay has separate Linux and Docker Desktop checks with simulated replies. The project templates and public guide now distinguish solo work, delegation and private capture. Native device checks remain open.
+**Updated:** 2027-01-01 · **State:** The setup checker supports Codex alone or both clients. The [review rehearsal](setup.md#rehearse-a-review) covers a blocking finding, one repair and fresh reviews with scripted replies. The project templates and public guide now distinguish solo work, delegation and private capture. Native device checks remain open.
 
 ## Goal agreed with the owner
 
@@ -40,7 +40,7 @@ Agent Home covers machine setup, project creation (`shape-idea` → `start-proje
 
 1. Run [device checks](device-checks.md) on macOS, then Windows. Keep separate results for automated fixtures and interactive checks. The published journey and skill map matched the local build after integration.
 2. Follow [private notes setup](setup.md#private-notes), run the [live MCP test](setup.md#project-notes-over-mcp) and check the first capture with a disposable copy on each machine. Then try [Git sync](setup.md#sync-between-machines) in both directions.
-3. Check CodeGraph on both machines with a known caller and test. Run the [Docker Desktop relay check](setup.md#isolated-workers) on each device. Once the owner authorizes a live pilot, check billing controls, quota and a deliberately faulty patch before using real project excerpts. Verify the owner gates and solo capture.
+3. Check CodeGraph on both machines with a known caller and test. Run the [Docker Desktop relay check](setup.md#isolated-workers) on each device. Run the Docker review rehearsal. Once the owner authorizes a live pilot, check billing controls and quota, then verify independent detection and repair on synthetic code before using real project excerpts. Verify the owner gates and solo capture.
 4. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
 
 ## Notes

@@ -295,6 +295,22 @@ TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_worker.py
 
 **Boundaries.** Both modes start a fresh OpenCode process with external plugins off and tool permissions denied. The launcher passes no host credentials or notes settings to OpenCode. Network access remains available. Use a trusted endpoint restricted to the intended client, and verify its data policy before sending source. Review stdin manually. The launcher cannot redact a secret pasted into the task or distinguish two aliases of one model. Keep the notes launcher separate. Never run returned text as a command.
 
+### Rehearse a review
+
+Run the [scripted exercise](../tests/engineering/test_review_rehearsal.py) before a live trial. Python and Git are enough for the first command. All three commands use synthetic replies and require no account or key.
+
+```sh
+python3 -m unittest discover tests/engineering -p test_review_rehearsal.py -k test_scripted_review -v
+TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_review_rehearsal.py -k test_bwrap_review -v
+TEST_DOCKER=1 python3 -m unittest discover tests/engineering -p test_review_rehearsal.py -k test_docker_review -v
+```
+
+Choose the isolated command for your runtime after the [worker checks](#isolated-workers). On Windows, use the PowerShell block above with `test_review_rehearsal.py` and `test_docker_review`. Each selected command should run one test and report `ok`.
+
+The exercise pins four checks in a disposable repository. A separate worktree contains a deliberately faulty implementation. For this exercise only, the first review sees the contract and diff before the lead runs the checks. The scripted critic requests changes. Only 34 fails among 0, 1, 34 and 35. The lead rejects a tool event and a patch that edits the checks, applies the single allowed repair and reruns the checks. The corrected diff and the committed branch each get a fresh review. The original checkout stays clean.
+
+The isolated runs use four OpenCode sessions with a simulated upstream. They verify the handoffs and session boundaries. To measure independent detection, repeat the exercise with the [authorized live pilot](#opencode-go-pilot). Give the critic only the contract and seeded diff, keeping this walkthrough and the expected finding out of its input. Record the finding, correction rounds, elapsed time and quota changes. Keep real project material out until the live trial succeeds.
+
 ### OpenCode Go pilot
 
 Use `--go` only after the owner has authorized the provider and data scope. This option starts a [temporary host relay](../skills/orchestrate-change/scripts/go_gateway.py) on a random loopback port for one invocation. It closes on exit. The existing `--port` and `--models` mode still works with a separately approved endpoint. Never combine those flags with `--go`.

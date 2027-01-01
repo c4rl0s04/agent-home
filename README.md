@@ -29,6 +29,7 @@ I use Codex to plan changes, run checks and review what goes into each project. 
 - [`docs/skills.md`](docs/skills.md): which skill to use at each moment of the standard.
 - [`docs/solo-architecture.md`](docs/solo-architecture.md): which engineering practices the standard adopts for one developer and which it skips, from the [Hardment catalog](references/engineering-capabilities.md) ([inventory](references/capabilities.yaml), [source](references/hardment.md)).
 - [`docs/standard-history.md`](docs/standard-history.md): what changed in the standard and what each pilot taught.
+- [Verify a Mac or Windows PC](docs/device-checks.md) with `scripts/check-device.py`. Check the local profile first and run disposable integration tests when ready.
 - [`scripts/check-skills.py`](scripts/check-skills.py): checks shared skills and Codex links, with [optional Claude checks](docs/setup.md#check). [`scripts/skill-usage.py`](scripts/skill-usage.py): which skills the agents actually used, from local session logs.
 - [`scripts/build-site.py`](scripts/build-site.py) and [`site-src/`](site-src/page.html): build the [public page](https://c4rl0s04.github.io/agent-home/) from these docs; GitHub Pages publishes it on every push to `main`.
 - [`tests/engineering/`](tests/engineering/): tests for the scripts and the approved-tests hook (`python3 -m unittest discover tests/engineering`).

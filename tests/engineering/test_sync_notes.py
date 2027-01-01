@@ -25,7 +25,9 @@ class NotesSyncTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name).resolve()
-        env = patch.dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+        # NotesSync deliberately strips GIT_* overrides. Keep the fixture independent of user config.
+        env = patch.dict(os.environ, HOME=str(root), USERPROFILE=str(root), XDG_CONFIG_HOME=str(root),
+                         GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
                          GIT_AUTHOR_NAME="Fixture", GIT_COMMITTER_NAME="Fixture",
                          GIT_AUTHOR_EMAIL="test@example.org", GIT_COMMITTER_EMAIL="test@example.org")
         env.start()
@@ -41,6 +43,10 @@ class NotesSyncTest(unittest.TestCase):
         git(self.a, "commit", "-m", "Seed")
         git(self.a, "push", "-u", "origin", "main")
         git(root, "clone", str(self.remote), str(self.b))
+        for clone in (self.a, self.b):
+            git(clone, "config", "user.name", "Fixture")
+            git(clone, "config", "user.email", "test@example.org")
+            git(clone, "config", "core.autocrlf", "false")
         self.base = git(self.remote, "rev-parse", "main")
         auth = patch.object(sync, "verify_private", return_value="example/notes")
         self.verify = auth.start()

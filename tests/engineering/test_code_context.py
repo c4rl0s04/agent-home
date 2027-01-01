@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -86,7 +87,7 @@ class CodeContext(unittest.TestCase):
             src.write_text(f"export function {name}() {{ return 1 }}\n")
             subprocess.run([sys.executable, str(SCRIPT), "sync"], cwd=self.root, check=True,
                            timeout=90, capture_output=True)
-            out = subprocess.check_output(["codegraph", "query", name, "--json"], cwd=self.root,
+            out = subprocess.check_output([shutil.which("codegraph"), "query", name, "--json"], cwd=self.root,
                                           env=dict(os.environ, CODEGRAPH_TELEMETRY="0"), timeout=30)
             self.assertIn(name, out.decode())
         status = subprocess.check_output(["git", "status", "--porcelain"], cwd=self.root, text=True)

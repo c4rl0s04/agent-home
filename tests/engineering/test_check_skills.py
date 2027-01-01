@@ -1,6 +1,10 @@
 """Checks scripts/check-skills.py finds mismatches between a machine, the docs and the repository."""
 
 import importlib.util
+import os
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -73,6 +77,45 @@ class CheckSkills(unittest.TestCase):
 
     def test_consistent_machine_has_no_problems(self):
         self.assertEqual(self.problems(), [])
+
+    def test_codex_only_keeps_required_checks(self):
+        shutil.rmtree(self.claude)
+        self.assertEqual(self.problems(), [])
+        self.assertFalse(self.claude.exists())
+        (self.home / ".codex/AGENTS.md").unlink()
+        (self.store / "start-project").unlink()
+        problems = self.problems()
+        self.assertIn("~/.codex/AGENTS.md is not a link to global/AGENTS.md", problems)
+        self.assertIn("~/.agents/skills/start-project is not a link to this repository", problems)
+        self.assertIn("in docs/skills.md but not installed: start-project", problems)
+
+    def test_auto_reports_incomplete_and_dangling_claude_store(self):
+        shutil.rmtree(self.claude)
+        self.claude.mkdir()
+        self.assertIn("~/.claude/skills/tdd does not point to ~/.agents/skills/tdd", self.problems())
+        self.claude.rmdir()
+        self.claude.symlink_to(self.home / "missing", target_is_directory=True)
+        self.assertIn("~/.claude/skills is not a directory", self.problems())
+
+    def test_profile_selection_from_cli(self):
+        script = self.repo / "scripts" / SCRIPT.name
+        script.parent.mkdir()
+        shutil.copyfile(SCRIPT, script)
+
+        def run(*args):
+            return subprocess.run([sys.executable, str(script), *args], text=True, capture_output=True,
+                                  env={**os.environ, "HOME": str(self.home), "USERPROFILE": str(self.home)})
+
+        self.assertEqual(run("--profile", "both").returncode, 0)
+        (self.claude / "tdd").unlink()
+        self.assertEqual(run().returncode, 1)
+        self.assertEqual(run("--profile", "codex").returncode, 0)
+        shutil.rmtree(self.claude)
+        self.assertEqual(run().returncode, 0)
+        required = run("--profile", "both")
+        self.assertEqual(required.returncode, 1)
+        self.assertIn("~/.claude/skills is not a directory", required.stdout)
+        self.assertEqual(run("--profile", "typo").returncode, 2)
 
     def test_skill_installed_without_reference_or_map_entry(self):
         skill(self.store / "unslop", "unslop")

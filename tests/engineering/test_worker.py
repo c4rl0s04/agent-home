@@ -27,6 +27,15 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(worker.request("review", "one", "two", 2, "task")[0], "two")
         self.assertEqual(worker.request("implement", "one", "two", 0, "task")[0], "one")
 
+    def test_fresh_session_per_launch_and_no_key_in_docker_arguments(self):
+        sessions = set()
+        for _ in range(2):
+            cmd, env = worker.launch("docker", "writer", 1234)
+            self.assertNotIn("apiKey", " ".join(cmd))
+            config = json.loads(env["OPENCODE_CONFIG_CONTENT"])
+            sessions.add(config["provider"]["worker"]["options"]["headers"]["x-opencode-session"])
+        self.assertEqual(len(sessions), 2)
+
     def test_sandbox_or_stop(self):
         with patch.dict(os.environ, {"AGENT_NOTES_DIR": "/private", "GH_TOKEN": "fixture",
                                      "OPENCODE_CONFIG_CONTENT": "private-config"}):
@@ -64,6 +73,7 @@ class WorkerTests(unittest.TestCase):
             probe = command[:command.index("--")] + ["--", "/usr/bin/test", "!", "-e", str(path)]
             subprocess.run(probe, env=env, check=True, timeout=10)
             requests = []
+            sessions = []
             patches = ["--- a/label\n+++ b/label\n@@ -1 +1 @@\n-old\n+" + value + "\n"
                        for value in ("wrong", "fixed")]
 
@@ -71,6 +81,7 @@ class WorkerTests(unittest.TestCase):
                 def do_POST(self):
                     body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                     requests.append(body)
+                    sessions.append(self.headers.get("x-opencode-session"))
                     task = str(body["messages"][-1])
                     if body["model"] == "critic":
                         reply = ("VERDICT: CHANGES\n[blocking] label:1 expected fixed" if "+wrong" in task
@@ -95,12 +106,16 @@ class WorkerTests(unittest.TestCase):
                 thread.start()
                 try:
                     def ask(role, task, attempt=0):
+                        start = len(sessions)
                         result = subprocess.run(
                             [sys.executable, str(SCRIPT), role, "--runtime", "bwrap", "--round", str(attempt),
                              "--port", str(server.server_port), "--models", "writer", "critic"],
                             env=dict(os.environ, AGENT_NOTES_DIR=temp, GH_TOKEN="token-canary"),
                             input=task, text=True, capture_output=True, timeout=90, cwd=work)
                         self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(len(set(sessions[start:])), 1)
+                        self.assertTrue(sessions[start])
+                        self.assertNotIn(sessions[start], sessions[:start])
                         return result.stdout
 
                     source, work = Path(temp) / "source", Path(temp) / "review"

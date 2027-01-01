@@ -48,6 +48,7 @@ def configuration(server, vault, note, capture):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", action="store_true", help="allow appending to the matched note")
+    parser.add_argument("--sync", action="store_true", help="refresh private main and review any new append on exit")
     options = parser.parse_args()
     root = Path(os.environ.get("AGENT_NOTES_DIR", ""))
     if not root.is_absolute():
@@ -59,6 +60,12 @@ def main():
     if (vault.is_relative_to(checkout) or checkout.is_relative_to(vault)
             or home.is_relative_to(vault) or home.is_relative_to(checkout)):
         raise SystemExit("Use separate project and notes checkouts outside the profile directory.")
+    sync = None
+    if options.sync:
+        from sync_notes import NotesSync
+
+        sync = NotesSync(vault)
+        sync.refresh()
     helper = Path(__file__).with_name("find_project.py")
     match = subprocess.run([sys.executable, str(helper)], capture_output=True, text=True, check=True)
     note = match.stdout.rstrip("\r\n")
@@ -69,10 +76,16 @@ def main():
     server, codex = shutil.which("obsidian-mcp"), shutil.which("codex")
     if not server or not codex:
         raise SystemExit("Install obsidian-mcp and codex on your trusted PATH.")
+    if sync and options.capture:
+        sync.watch(note)
     with configuration(server, vault, note, options.capture) as config:
         env = os.environ.copy()
         env.pop("AGENT_NOTES_DIR", None)
-        return subprocess.call([codex, *config], env=env)
+        env.pop("AGENT_NOTES_REPO", None)
+        status = subprocess.call([codex, *config], env=env)
+    if status == 0 and sync and options.capture:
+        sync.finish()
+    return status
 
 
 if __name__ == "__main__":

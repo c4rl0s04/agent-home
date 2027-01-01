@@ -52,7 +52,7 @@ export AGENT_NOTES_DIR="$HOME/work/private-notes"
 $env:AGENT_NOTES_DIR = Join-Path $HOME 'work\private-notes'
 ```
 
-Start a fresh session from that shell. The variable locates the vault. File permissions still apply. For a trusted, solo Codex CLI session that should edit the notes, run `codex --add-dir "$AGENT_NOTES_DIR"` from the project. This grants access to the whole checkout. Keep it out of untrusted sessions and worker environments. Where tools share permissions, use a separate private session for capture.
+Start a fresh session from that shell. The variable locates the vault. File permissions still apply. Use the [scoped MCP launcher](#project-notes-over-mcp) for project capture. For direct Markdown work, open a separate authorized session in the private checkout. Avoid sharing the checkout with workers.
 
 From a project with an existing note, check the match without editing anything.
 
@@ -63,6 +63,40 @@ python3 "$HOME/.agents/skills/capture-knowledge/scripts/find_project.py"
 Expect one relative note path. The helper uses local Git metadata and Python 3.9+. On Windows you can use `py -3` in place of `python3`. To test end to end, use a disposable private copy. Discuss a decision and check the note diff, repeat the decision and check that the diff stays unchanged, then try a typo fix. Only the first pass should add text. With access removed, expect a brief notice for a missed decision and no new file.
 
 This runs when a session loads the global instructions and skill. A web chat without that setup needs the private notes instructions and access in that session. There is no background import. Review and sync the private changes separately before switching machines.
+
+### Project notes over MCP
+
+Install [obsidian-mcp 6.0.1](https://github.com/lstpsche/obsidian-mcp/releases/tag/v6.0.1) on the trusted user PATH alongside Codex CLI, Git and Python 3.9+. Use the matching macOS or Windows archive and verify its release checksum. No Obsidian plugin, HTTP listener or global MCP registration is needed.
+
+After setup, open a trusted project checkout with a matching private note. Use the first command for reading. Use the second instead to permit the lead to append new decisions.
+
+```sh
+python3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py"
+python3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py" --capture
+```
+
+```powershell
+py -3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py"
+py -3 "$HOME/.agents/skills/capture-knowledge/scripts/notes_session.py" --capture
+```
+
+The launcher resolves the project with the existing helper, creates a temporary [restricted stdio profile](https://github.com/lstpsche/obsidian-mcp/blob/v6.0.1/docs/access-control.md#restricted-stdio) under the user home and passes a per-run MCP configuration to Codex. Only the two instruction files and the one matched note are readable through this client. The writing mode adds `note_insert` on that note alone. List, lexical search and read work in both modes. The skill requires an existing note and checks for duplicates and conflicts. The server's insert can recreate a missing file, so keep a single writer. Review the diff in the vault after closing Codex. Commits and sync remain separate.
+
+These permissions constrain MCP. A shell with direct access to the vault can still read it. Use only a trusted checkout, tools and account. The launcher requests `agents.enabled=false`, removes the lookup variable from the child environment and keeps the token out of command arguments. Never launch workers inside this session. A separate OS account or sandbox is needed for untrusted code. Normal exit cleans up the temporary profile. After a crash check for stale `.project-notes-*` directories in your home.
+
+**Verify once per machine.** Run the live test from Agent Home with both CLIs installed. It exercises a temporary vault, parses the configuration with Codex and sends requests to a real local MCP process. It does not open a model session.
+
+```sh
+TEST_NOTES_MCP=1 python3 -m unittest discover tests/engineering -p test_notes_session.py
+```
+
+```powershell
+$env:TEST_NOTES_MCP = '1'
+try { py -3 -m unittest discover tests/engineering -p test_notes_session.py }
+finally { Remove-Item Env:TEST_NOTES_MCP }
+```
+
+Then run the disposable decision and repeat check above in a new interactive session. If the server refuses access, close the session and fix its configuration. Do not grant the entire vault as a workaround.
 
 ## 3. Shared skills from other authors
 
@@ -141,6 +175,7 @@ Kept: `ponytail`, `skill-creator`, `claude-security`, `pdf-viewer`, `supabase`, 
 
 | Server | Current setup | Reproduction |
 | --- | --- | --- |
+| `project_notes` | Local restricted stdio, lead only | [Start a scoped session](#project-notes-over-mcp). It only exists in that process. |
 | `xcode` | `xcrun mcpbridge` | On a Mac with Xcode: `codex mcp add xcode -- xcrun mcpbridge`. |
 | `openaiDeveloperDocs` | `https://developers.openai.com/mcp` | Only if Codex does not supply it: `codex mcp add openaiDeveloperDocs --url https://developers.openai.com/mcp`. |
 | `node_repl`, `computer-use` | App-bundled | App-managed; do not recreate from copied paths. |

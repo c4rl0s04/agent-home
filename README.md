@@ -9,7 +9,7 @@ My toolkit for building software with coding agents: how I prepare a machine onc
 1. **Shape the idea** with `shape-idea`: a conversation that fills an idea note until it is "Ready to start".
 2. **Start the project** with `start-project`: it turns the note into the project's `AGENTS.md`, brief, domain context and first decisions, and sets up CI and OpenSpec, following the [project standard](skills/start-project/references/standard.md).
 3. **Build it**, guided by the project's `AGENTS.md` and the skills it names for each moment (interface, backend, tests, review), chosen from the [skill map](docs/skills.md). `orchestrate-change` can run a complex change with one agent implementing and another reviewing.
-4. **Keep the reasoning** with [`capture-knowledge`](skills/capture-knowledge/SKILL.md). The lead session updates the matching private note when a decision changes what to do next. [Enable this once per machine](docs/setup.md#private-notes).
+4. **Keep the reasoning** with [`capture-knowledge`](skills/capture-knowledge/SKILL.md). The lead session updates the matching private note when a decision changes what to do next. [Enable this once per machine](docs/setup.md#private-notes) and [open a scoped notes session](docs/setup.md#project-notes-over-mcp).
 
 ## Where each rule lives
 

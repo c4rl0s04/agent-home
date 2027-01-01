@@ -38,7 +38,7 @@ Agent Home covers machine setup, project creation (`shape-idea` → `start-proje
 
 ## Next
 
-1. After integration, check the published journey, links and skill map. Try the template on the next real project or adoption.
+1. Run [device checks](device-checks.md) on macOS, then Windows. Keep separate results for automated fixtures and interactive checks. The published journey and skill map matched the local build after integration.
 2. Follow [private notes setup](setup.md#private-notes), run the [live MCP test](setup.md#project-notes-over-mcp) and check the first capture with a disposable copy on each machine. Then try [Git sync](setup.md#sync-between-machines) in both directions.
 3. Check CodeGraph on both machines with a known caller and test. Run the [Docker Desktop relay check](setup.md#isolated-workers) on each device. Once the owner authorizes a live pilot, check billing controls, quota and a deliberately faulty patch before using real project excerpts. Verify the owner gates and solo capture.
 4. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.

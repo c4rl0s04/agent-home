@@ -328,6 +328,8 @@ TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_go_gatewa
 
 ## Check
 
+For a fresh Mac or Windows PC, follow the [device checks](device-checks.md). The default command checks skill links and Codex discovery. Add `--integrations` for disposable tests.
+
 Run the read-only check from Agent Home after setup and whenever you add or remove a skill. It always compares the shared store with this guide, the skill map and the repository, and verifies the Codex instructions link.
 
 | Command | Claude Code links |

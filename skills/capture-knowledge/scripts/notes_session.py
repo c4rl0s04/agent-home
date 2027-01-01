@@ -49,6 +49,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", action="store_true", help="allow appending to the matched note")
     parser.add_argument("--sync", action="store_true", help="refresh private main and review any new append on exit")
+    parser.add_argument("--codegraph", action="store_true", help="also index the source checkout for this lead")
     options = parser.parse_args()
     root = Path(os.environ.get("AGENT_NOTES_DIR", ""))
     if not root.is_absolute():
@@ -82,7 +83,11 @@ def main():
         env = os.environ.copy()
         env.pop("AGENT_NOTES_DIR", None)
         env.pop("AGENT_NOTES_REPO", None)
-        status = subprocess.call([codex, *config], env=env)
+        command = [codex]
+        if options.codegraph:
+            launcher = Path(__file__).resolve().parents[2] / "start-project/scripts/code_context.py"
+            command = [sys.executable, str(launcher), "codex"]
+        status = subprocess.call([*command, *config], env=env)
     if status == 0 and sync and options.capture:
         sync.finish()
     return status

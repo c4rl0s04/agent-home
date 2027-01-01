@@ -20,6 +20,8 @@
 {{check command(s): format, lint, typecheck, test, build — the same ones CI runs}}
 ```
 
+{{Optional for cross-module work only. Give the agreed CodeGraph launch command and a known symbol to check. Otherwise remove this line.}}
+
 ## Structure
 
 {{Top-level folders and what each owns. Entry points.}}

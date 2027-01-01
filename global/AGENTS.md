@@ -8,6 +8,7 @@ Default working agreements for every coding agent in every repository. Follow th
 - Match the amount of planning and validation to the task. For small, obvious changes, work directly; for consequential or multi-step changes, outline the approach and major risks first.
 - Inspect only the relevant code, tests, documentation, and conventions before making changes. Preserve established architecture and behavior unless the task requires changing them.
 - Prefer the simplest complete solution: build a small useful version before speculative infrastructure, reuse existing code and platform features, avoid unnecessary dependencies and abstractions, and retain essential validation, error handling, accessibility, and security.
+- When CodeGraph is enabled, use it for cross-module impact. Check callers against source and tests. Fall back to text search if results are missing or ambiguous. Never index private notes.
 - Verify changed behavior with focused checks appropriate to the repository. Do not run an entire test suite or generate documentation for a trivial edit without a reason.
 - At completion, briefly report what changed, what was verified, and any material uncertainty or remaining work.
 

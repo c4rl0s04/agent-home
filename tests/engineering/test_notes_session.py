@@ -56,6 +56,13 @@ class NotesSession(unittest.TestCase):
                     config.assert_called_once_with("obsidian-mcp", vault, "projects/alias.md", True)
                     self.assertNotIn("AGENT_NOTES_DIR", cli.call_args.kwargs["env"])
                     self.assertEqual(cli.call_args.args[0], ["codex", "-c", "example=true"])
+                    with patch.object(sys, "argv", [str(SCRIPT), "--codegraph"]):
+                        self.assertEqual(session.main(), 0)
+                    config.assert_called_with("obsidian-mcp", vault, "projects/alias.md", False)
+                    cmd = cli.call_args.args[0]
+                    self.assertTrue(Path(cmd[1]).samefile(SCRIPT.parents[2] / "start-project/scripts/code_context.py"))
+                    self.assertEqual(cmd[2:], ["codex", "-c", "example=true"])
+                    self.assertNotIn("AGENT_NOTES_DIR", cli.call_args.kwargs["env"])
             finally:
                 os.chdir(original)
 
@@ -89,6 +96,31 @@ class NotesSession(unittest.TestCase):
                     self.assertEqual((vault / "AGENTS.md").read_text(), "Root rules")
                     token = Path(transport["args"][3])
                 self.assertFalse(token.exists())
+
+    @unittest.skipUnless(os.environ.get("TEST_CODEGRAPH") == os.environ.get("TEST_NOTES_MCP") == "1",
+                         "requires both local servers and Codex")
+    def test_scoped_notes_and_source_together(self):
+        launcher = SCRIPT.parents[2] / "start-project/scripts/code_context.py"
+        with tempfile.TemporaryDirectory(dir=Path.home()) as temp:
+            root = Path(temp).resolve()
+            project, vault, home = root / "source", root / "notes", root / "codex"
+            home.mkdir()
+            subprocess.run(["git", "init", "-q", str(project)], check=True)
+            (project / "example.ts").write_text("export function example() {}\n")
+            (vault / "projects").mkdir(parents=True)
+            for path in ("AGENTS.md", "projects/AGENTS.md", "projects/example.md"):
+                (vault / path).write_text("# Example\n")
+            with session.configuration(shutil.which("obsidian-mcp"), vault, "projects/example.md", False) as cfg:
+                servers = {}
+                for name in ("codegraph", "project_notes"):
+                    result = subprocess.check_output(
+                        [sys.executable, str(launcher), "codex", *cfg, "mcp", "get", name, "--json"],
+                        cwd=project, env=dict(os.environ, CODEX_HOME=str(home), AGENT_NOTES_DIR=str(vault)),
+                        text=True, timeout=90)
+                    servers[name] = json.loads(result)
+                self.assertEqual(servers["project_notes"]["enabled_tools"], session.tools(False))
+                self.assertEqual(servers["codegraph"]["transport"]["args"][-1], str(project))
+                self.assertFalse((vault / ".codegraph").exists())
 
     def exercise(self, transport, target, capture):
         requests = [

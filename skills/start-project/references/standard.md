@@ -144,6 +144,12 @@ tests/acceptance/         # owner-approved acceptance tests (default approved-te
 
 Not every project needs every file. Small tools can skip the brief and ADRs.
 
+## Code context
+
+Use ordinary search for a single tool, a small app or an empty scaffold. Suggest [CodeGraph](../../../docs/setup.md#code-context) when tracing changes regularly spans packages or several entry points share services. Decide per checkout. A large task alone does not justify an index.
+
+On adoption, try one known symbol with a caller and a test. Check both against source before recording the launch hint. For duplicate names, scope impact by file. Search separately for dynamic references and run the relevant tests. Leave setup out if the graph adds little. Keep indexes, client settings and hooks out of the project.
+
 ## Adopting the standard in an existing project
 
 Do not write specs for the whole system at once.

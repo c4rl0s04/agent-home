@@ -42,7 +42,7 @@ Decide the size before starting. When unsure, pick the larger one.
 
 An S change that turns out to change behavior users rely on becomes M: stop and write the OpenSpec change.
 
-A complex or risky M change can run with `orchestrate-change` once its plan is approved: the session coordinates, one model implements each task group and a different model reviews it against the spec (Codex and Claude by default), and the owner still approves the plan and authorizes integration. The orchestrator may execute an explicitly authorized merge; workers may not.
+A complex or risky M change can run with `orchestrate-change` once its plan is approved: Codex coordinates, applies scoped patches in a separate worktree and verifies them. OpenCode uses one model to propose each patch and another to review the resulting diff against the spec. The owner approves the plan and authorizes integration. The orchestrator may execute an explicitly authorized merge; workers may not.
 
 ## Domain modeling (proportional DDD)
 

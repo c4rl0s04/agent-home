@@ -19,7 +19,7 @@ Check real use with `python3 scripts/skill-usage.py --days 30`.
 | Shape an idea | `shape-idea` |
 | Start or adopt a project | `start-project` |
 | Plan, apply and archive an M change | `openspec-propose`, `openspec-apply-change`, `openspec-archive-change`; `openspec-explore` to think before proposing (project skills) |
-| Run a complex approved M change with other agents | `orchestrate-change` |
+| Coordinate a complex approved M change with Codex and isolated OpenCode workers | `orchestrate-change` |
 | Implement behavior test-first | `tdd` |
 | Throwaway prototype to answer a design question | `prototype` |
 | Hard bug or performance regression | `diagnosing-bugs` |

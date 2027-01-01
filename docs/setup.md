@@ -241,6 +241,28 @@ The [launcher](../skills/start-project/scripts/code_context.py) builds an ignore
 - **Verify.** Run `python3 "$ctx" codex mcp get codegraph --json` or `python3 "$ctx" opencode mcp list` (PowerShell uses `py -3 $ctx`). Check the root and ask for callers of a known symbol. Compare `codegraph callers SYMBOL --json` and `codegraph impact SYMBOL --file PATH --json` with source and a relevant test. Confirm `git status --short` has no new changes.
 - **Fallback.** If startup fails, use the ordinary client and search the source. Inspect an incomplete index before rebuilding it. From Agent Home, `TEST_CODEGRAPH=1 python3 -m unittest discover tests/engineering -p test_code_context.py` checks creation and refresh on disposable code.
 
+### Isolated workers
+
+Start from an ordinary Codex project session. Use [orchestrate-change](../skills/orchestrate-change/SKILL.md) for complex, approved work. Keep Claude optional. No worker setup is needed for routine changes.
+
+**Model endpoint.** Supply the port of an approved host service exposing OpenAI-compatible streaming chat completions at `/v1` and two distinct model IDs. The writer returns patches for tests, code or documentation. The critic receives a fresh review packet. The lead checks and applies changes in a sibling worktree. No worker runs project commands. Keep provider keys and spend limits behind the service. There is no default provider or paid account. If the endpoint is unavailable, delegation stays off.
+
+**macOS and Windows.** With Docker Desktop running Linux containers, build the local image once from Agent Home. Send only the Dockerfile as the build context. From a POSIX shell or Git Bash run
+
+```sh
+docker build -t agent-home-worker:1.19.6 - < skills/orchestrate-change/scripts/Dockerfile
+```
+
+Select `--runtime docker`. The client connects via [host.docker.internal](https://docs.docker.com/desktop/features/networking/). The image includes OpenCode 1.19.6. Each run has an empty temporary working directory, a read-only image, and no host mounts. This path still needs device verification.
+
+**Linux.** Select `--runtime bwrap` on a merged-/usr system with [Bubblewrap](https://github.com/containers/bubblewrap) and a trusted native OpenCode 1.19.6 executable on PATH. The npm shim alone will not run inside this boundary. The client reaches the service at `127.0.0.1`. The launcher exposes system binaries, libraries, the native CLI and disposable storage. Check the actual isolation with a loopback fixture from Agent Home.
+
+```sh
+TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_worker.py
+```
+
+**Boundaries.** Both modes start a fresh OpenCode process with external plugins off and tool permissions denied. The launcher passes no host credentials or notes settings to OpenCode. Network access remains available. Use a trusted endpoint restricted to the intended client, and verify its data policy before sending source. Review stdin manually. The launcher cannot redact a secret pasted into the task or distinguish two aliases of one model. Keep the notes launcher separate. Never run returned text as a command.
+
 ## 7. Hooks and local preferences
 
 - `impeccable` has a global `PostToolUse` and a `Stop` hook in Codex that call `~/.agents/skills/impeccable/scripts/impeccable` by absolute path. Rebuild them for each machine; do not copy `~/.codex/hooks.json`.
@@ -250,4 +272,4 @@ The [launcher](../skills/start-project/scripts/code_context.py) builds an ignore
 
 ## Check
 
-Run `python3 scripts/check-skills.py`: it compares the installed skills and links with this file, the skill map and `skills/`. Then, in a fresh session of each agent, confirm the three authored skills appear and use one. For Codex without spending a model call: `codex debug prompt-input "hi"` lists the skills it loads.
+Run `python3 scripts/check-skills.py`: it compares the installed skills and links with this file, the skill map and `skills/`. Then, in a fresh session of each agent, confirm the four authored skills appear and use one. For Codex without spending a model call: `codex debug prompt-input "hi"` lists the skills it loads.

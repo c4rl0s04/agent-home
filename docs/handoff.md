@@ -2,7 +2,7 @@
 
 Where work on agent-home stopped. Overwrite it when work resumes; history lives in Git.
 
-**Updated:** 2027-01-01 · **State:** CodeGraph sessions tested on Linux. Native device checks remain open. Web capture is out of scope.
+**Updated:** 2027-01-01 · **State:** Isolated OpenCode delegation tested with simulated replies on Linux. Native device checks remain open. Web capture is out of scope.
 
 ## Goal agreed with the owner
 
@@ -32,11 +32,13 @@ Agent Home covers machine setup, project creation (`shape-idea` → `start-proje
 
 - [Code context](setup.md#code-context) works per checkout. Codex parsed the server config, OpenCode connected and direct MCP queries found known callers in both pilot projects. The lead can add it to a private notes session.
 
+- [Isolated workers](setup.md#isolated-workers) use one scoped text packet per call. Codex owns the worktree and checks. A loopback fixture exercised a rejected patch and correction with real OpenCode under Bubblewrap. Distinct live models, Docker Desktop and interactive approvals remain unverified.
+
 ## Next
 
 1. Try the new template on the next project or adoption and note what was missing.
 2. Follow [private notes setup](setup.md#private-notes), run the [live MCP test](setup.md#project-notes-over-mcp) and check the first capture with a disposable copy on each machine. Then try [Git sync](setup.md#sync-between-machines) in both directions.
-3. Check CodeGraph on both machines with a known caller and test. Next, adapt `orchestrate-change` for Codex as lead and OpenCode as an optional worker. Keep private notes in the solo session.
+3. Check CodeGraph on both machines with a known caller and test. Test the worker image on Docker Desktop. Select and authorize a provider before trying independent live models, then verify the owner gates and solo capture.
 4. Re-run `python3 scripts/skill-usage.py --days 30` around 2027-01-17.
 
 ## Notes

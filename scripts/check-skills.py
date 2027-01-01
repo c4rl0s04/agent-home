@@ -4,9 +4,10 @@
 Read-only; prints each mismatch and exits 1 if there is any. Run after installing or
 removing a skill. It does not check Codex discovery or Claude Code app plugins.
 
-Usage: python3 scripts/check-skills.py
+Usage: python3 scripts/check-skills.py [--profile {auto,codex,both}]
 """
 
+import argparse
 import os
 import re
 import sys
@@ -45,7 +46,23 @@ def map_names(repo):
     return names
 
 
-def check(home, repo=REPO):
+def claude_problems(claude, store, have, rows):
+    if not claude.is_dir():
+        return ["~/.claude/skills is not a directory"]
+    problems = []
+    unlinked = {n for n, (_, _, notes) in rows.items() if "Not linked in Claude Code" in notes}
+    for n, f in sorted(have.items()):
+        if n in unlinked:
+            continue
+        if Path(os.path.realpath(claude / n)) != Path(os.path.realpath(store / f)):
+            problems.append(f"~/.claude/skills/{n} does not point to ~/.agents/skills/{f}")
+    for link in sorted(claude.iterdir()):
+        if link.is_symlink() and not link.exists():
+            problems.append(f"broken link: ~/.claude/skills/{link.name}")
+    return problems
+
+
+def check(home, repo=REPO, *, profile="auto"):
     problems = []
     store, claude = home / ".agents/skills", home / ".claude/skills"
     have = installed(store)
@@ -78,15 +95,9 @@ def check(home, repo=REPO):
     for s in sorted(authored):
         if Path(os.path.realpath(store / s)) != repo / "skills" / s:
             problems.append(f"~/.agents/skills/{s} is not a link to this repository")
-    unlinked = {n for n, (_, _, notes) in rows.items() if "Not linked in Claude Code" in notes}
-    for n, f in sorted(have.items()):
-        if n in unlinked:
-            continue
-        if Path(os.path.realpath(claude / n)) != Path(os.path.realpath(store / f)):
-            problems.append(f"~/.claude/skills/{n} does not point to ~/.agents/skills/{f}")
-    for link in sorted(claude.iterdir()) if claude.is_dir() else []:
-        if link.is_symlink() and not link.exists():
-            problems.append(f"broken link: ~/.claude/skills/{link.name}")
+    # A dangling link is a broken installation, not an absent optional integration.
+    if profile == "both" or (profile == "auto" and os.path.lexists(claude)):
+        problems.extend(claude_problems(claude, store, have, rows))
 
     if Path(os.path.realpath(home / ".codex/AGENTS.md")) != repo / "global/AGENTS.md":
         problems.append("~/.codex/AGENTS.md is not a link to global/AGENTS.md")
@@ -94,7 +105,10 @@ def check(home, repo=REPO):
 
 
 def main():
-    problems = check(Path.home())
+    parser = argparse.ArgumentParser(description="Check shared skills, documentation and Codex links.")
+    parser.add_argument("--profile", choices=("auto", "codex", "both"), default="auto",
+                        help="Check Claude links when ~/.claude/skills exists (auto), never (codex), or always (both).")
+    problems = check(Path.home(), profile=parser.parse_args().profile)
     for p in problems:
         print(p)
     print(f"{len(problems)} problem(s)" if problems else "Skills, docs and repository agree.")

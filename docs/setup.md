@@ -4,24 +4,35 @@ How to prepare a computer once, for every agent (Claude Code, Codex or another t
 
 Never copy `auth.json`, session logs, OAuth tokens, `~/.codex/config.toml`, plugin caches or hook trust state into this repository.
 
+Start with Codex and the shared skills. Add the Claude Code steps only when using both clients. Private notes, CodeGraph and isolated OpenCode workers are optional for a solo Codex session.
+
 ## 1. Global instructions
 
 Link the live files to this repository, so an edit here takes effect at once:
 
 ```sh
+mkdir -p "$HOME/.codex"
 ln -sfn "$PWD/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
 ```
 
-`~/.claude/CLAUDE.md` holds `@~/.codex/AGENTS.md`, plus a "Claude Code only" section for rules that apply to Claude Code alone.
+For the optional Claude Code setup, `~/.claude/CLAUDE.md` holds `@~/.codex/AGENTS.md`, plus a "Claude Code only" section for rules that apply to Claude Code alone.
 
 ## 2. Skills authored here
 
 `start-project`, `shape-idea`, `orchestrate-change` and `capture-knowledge` are written in this repository. Link them, from the repository root; do not copy them:
 
 ```sh
-mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
+mkdir -p "$HOME/.agents/skills"
 for s in start-project shape-idea orchestrate-change capture-knowledge; do
   ln -sfn "$PWD/skills/$s" "$HOME/.agents/skills/$s"
+done
+```
+
+Only for Claude Code, link the same skills by name.
+
+```sh
+mkdir -p "$HOME/.claude/skills"
+for s in start-project shape-idea orchestrate-change capture-knowledge; do
   ln -sfn "$HOME/.agents/skills/$s" "$HOME/.claude/skills/$s"
 done
 ```
@@ -30,7 +41,8 @@ For an existing Windows setup, add the new directory link from PowerShell in thi
 
 ```powershell
 $skill = (Resolve-Path .\skills\capture-knowledge).Path
-foreach ($client in '.agents', '.claude') {
+$clients = @('.agents')  # Add '.claude' to this list for both clients.
+foreach ($client in $clients) {
     $store = Join-Path $HOME "$client\skills"
     New-Item -ItemType Directory -Force -Path $store | Out-Null
     $link = Join-Path $store 'capture-knowledge'
@@ -38,7 +50,7 @@ foreach ($client in '.agents', '.claude') {
 }
 ```
 
-A `git pull` updates linked skills for both agents. Codex discovery through these links was checked with `codex debug prompt-input`.
+A `git pull` updates linked skills for each configured client. Codex discovery through these links was checked with `codex debug prompt-input`.
 
 ### Private notes
 
@@ -129,9 +141,9 @@ MCP 6 can create an untracked `.obsidian-mcp/ignore` on first use. Sync leaves t
 
 ## 3. Shared skills from other authors
 
-One store, `~/.agents/skills/<folder>`, read by Codex. Claude Code reads `~/.claude/skills/<name>`, a link to that folder named after the skill's `name:`. Do not install a skill under `~/.codex/skills/` too.
+Codex reads `~/.agents/skills/<folder>`. If enabled, Claude Code reads `~/.claude/skills/<name>`, a link to that folder named after the skill's `name:`. Do not install a skill under `~/.codex/skills/` too.
 
-Install each skill from the origin below, with the tool its author documents, then add the Claude Code link. The [skill map](skills.md) says when to use each.
+Install each skill from the origin below, with the tool its author documents. For a dual setup, add the Claude Code link unless the Notes column excludes it. The [skill map](skills.md) says when to use each.
 
 Origins were confirmed on GitHub on 2026-12-17 by each skill's folder and `name:`; upstream may be newer than what a machine has. An origin at a commit means the author removed the skill from the default branch: install it from that commit. Skills removed upstream keep a copy in `skills/` in this repository (MIT, see [THIRD_PARTY_NOTICES.md](../skills/THIRD_PARTY_NOTICES.md)). A "private copy" has no known public origin or license, so it is kept outside this repository.
 
@@ -183,7 +195,7 @@ Codex plugins enabled on purpose. Check `codex plugin list` rather than copying 
 | `openai-curated` | `gmail`, `github`, `google-drive` |
 | `ponytail` | `ponytail` |
 
-Ponytail is installed in both agents. In Codex:
+Install Ponytail in each configured client. For Codex, run
 
 ```sh
 codex plugin marketplace add https://github.com/DietrichGebert/ponytail.git
@@ -296,4 +308,12 @@ TEST_OPENCODE=1 python3 -m unittest discover tests/engineering -p test_go_gatewa
 
 ## Check
 
-Run `python3 scripts/check-skills.py`: it compares the installed skills and links with this file, the skill map and `skills/`. Then, in a fresh session of each agent, confirm the four authored skills appear and use one. For Codex without spending a model call: `codex debug prompt-input "hi"` lists the skills it loads.
+Run the read-only check from Agent Home after setup and whenever you add or remove a skill. It always compares the shared store with this guide, the skill map and the repository, and verifies the Codex instructions link.
+
+| Command | Claude Code links |
+| --- | --- |
+| `python3 scripts/check-skills.py` | Check when `~/.claude/skills` exists. An empty directory or dangling link still counts. |
+| `python3 scripts/check-skills.py --profile codex` | Skip even if an old Claude directory remains. |
+| `python3 scripts/check-skills.py --profile both` | Require the directory and all expected links. Use this after setting up both clients. |
+
+The checker reports mismatches and exits with status 1. It never installs or repairs links. Verify discovery separately in a fresh session of each configured client. For Codex, `codex debug prompt-input "hi"` lists the loaded skills without a model call. Look for all four authored skills.
